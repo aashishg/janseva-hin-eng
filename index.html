@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#123b35" />
+  <meta name="description" content="जनसेवा — आय प्रमाण पत्र एवं राजस्व आवेदन समीक्षा, सत्यापन और निस्तारण हेतु अधिकारी कार्यप्रणाली।" />
+  <meta property="og:title" content="जनसेवा | अधिकारी कार्यप्रणाली" />
+  <meta property="og:description" content="तहसील कार्यालय के अधिकारियों के लिए हिंदी आधारित आवेदन समीक्षा एवं कार्यप्रणाली पोर्टल।" />
+  <title>जनसेवा | अधिकारी कार्यप्रणाली</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="auth-loading-screen" id="auth-loading-screen">
+    <div class="auth-loading-card">
+      <div class="brand-mark">ज</div>
+      <p>जनसेवा पोर्टल लोड हो रहा है...</p>
+    </div>
+  </div>
+
+  <section class="auth-screen hidden" id="auth-screen" aria-label="अधिकारी लॉगिन एवं पंजीकरण">
+    <div class="auth-shell">
+      <div class="auth-info">
+        <div class="auth-brand">
+          <div class="brand-mark">ज</div>
+          <div>
+            <strong>जनसेवा</strong>
+            <span>अधिकारी कार्यप्रणाली</span>
+          </div>
+        </div>
+        <h1>राजस्व विभाग अधिकारी पोर्टल में स्वागत है</h1>
+        <p>आय प्रमाण पत्र के आवेदनों की जाँच, पटवारी सत्यापन टिप्पणी, दस्तावेज़ मिलान और समय-सीमा के भीतर निस्तारण एक ही सुरक्षित कार्यक्षेत्र में करें।</p>
+        <div class="auth-points">
+          <div><span>01.</span> चार-चरणीय पारदर्शी कार्यप्रवाह और ऑडिट इतिहास</div>
+          <div><span>02.</span> १५-दिन सेवा समय-सीमा और प्राथमिकता चेतावनी</div>
+          <div><span>03.</span> अधिकारी खाते के साथ सुरक्षित क्लाउड सिंक</div>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tab-login" data-auth-tab="login" role="tab" aria-selected="true">लॉगिन</button>
+          <button type="button" class="auth-tab" id="tab-signup" data-auth-tab="signup" role="tab" aria-selected="false">नया खाता बनाएँ</button>
+        </div>
+
+        <div class="auth-error hidden" id="auth-error" role="alert"></div>
+        <div class="auth-success hidden" id="auth-success" role="status"></div>
+
+        <button type="button" class="google-button" id="google-auth-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Google से साइन इन / साइन अप करें</span>
+        </button>
+
+        <div class="auth-divider"><span>या ईमेल व पासवर्ड से</span></div>
+
+        <form id="login-form" class="auth-form">
+          <label>ईमेल पता
+            <input type="email" name="email" required autocomplete="email" placeholder="officer@example.gov.in" />
+          </label>
+          <label>पासवर्ड
+            <input type="password" name="password" required autocomplete="current-password" placeholder="अपना पासवर्ड दर्ज करें" />
+          </label>
+          <div class="auth-form-row">
+            <button type="button" class="text-button" id="forgot-password-btn">पासवर्ड भूल गए?</button>
+          </div>
+          <button type="submit" class="primary-button auth-submit" id="login-submit-btn">पोर्टल में लॉगिन करें</button>
+        </form>
+
+        <form id="signup-form" class="auth-form hidden">
+          <label>अधिकारी का पूरा नाम
+            <input type="text" name="name" required maxlength="120" placeholder="उदा. राजेश शर्मा" />
+          </label>
+          <div class="form-two">
+            <label>कार्यालय
+              <select name="office" class="full-select">
+                <option value="तहसील कार्यालय, नमूना जिला">तहसील कार्यालय, नमूना जिला</option>
+                <option value="तहसील कार्यालय, सदर">तहसील कार्यालय, सदर</option>
+                <option value="तहसील कार्यालय, रामनगर">तहसील कार्यालय, रामनगर</option>
+              </select>
+            </label>
+            <label>कार्यकारी डेस्क
+              <select name="desk" class="full-select">
+                <option value="प्रारंभिक लिपिक">प्रारंभिक लिपिक</option>
+                <option value="पटवारी / लेखपाल">पटवारी / लेखपाल</option>
+                <option value="राजस्व निरीक्षक">राजस्व निरीक्षक</option>
+                <option value="नायब तहसीलदार" selected>नायब तहसीलदार</option>
+              </select>
+            </label>
+          </div>
+          <label>ईमेल पता
+            <input type="email" name="email" required autocomplete="email" placeholder="officer@example.gov.in" />
+          </label>
+          <label>पासवर्ड (कम से कम 6 अक्षर)
+            <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="नया पासवर्ड बनाएँ" />
+          </label>
+          <button type="submit" class="primary-button auth-submit" id="signup-submit-btn">अधिकारी खाता बनाएँ</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-screen hidden" id="verify-screen" aria-label="ईमेल सत्यापन">
+    <div class="verify-card">
+      <div class="brand-mark">ज</div>
+      <h2>अपना ईमेल सत्यापित करें</h2>
+      <p>खाते की सुरक्षा के लिए <strong id="verify-email-text"></strong> पर सत्यापन लिंक भेजा गया है। कृपया अपने इनबॉक्स में लिंक पर क्लिक करें और फिर नीचे जाँचें।</p>
+      <div class="auth-error hidden" id="verify-error" role="alert"></div>
+      <div class="verify-actions">
+        <button type="button" class="primary-button" id="check-verify-btn">सत्यापन स्थिति जाँचें</button>
+        <button type="button" class="secondary-button" id="resend-verify-btn">लिंक दोबारा भेजें</button>
+        <button type="button" class="text-button" id="verify-logout-btn">दूसरे खाते से लॉगिन करें</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell hidden" id="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">ज</div>
+        <div>
+          <strong>जनसेवा</strong>
+          <span>अधिकारी कार्यप्रणाली</span>
+        </div>
+      </div>
+
+      <div class="office-dropdown-wrap">
+        <button type="button" class="office-switch" id="office-switch-btn" aria-expanded="false" aria-haspopup="listbox">
+          <span class="tiny-label">कार्यालय</span>
+          <strong id="current-office-label">तहसील कार्यालय, नमूना जिला</strong>
+          <span class="switch-arrow" aria-hidden="true">⌄</span>
+        </button>
+        <div class="office-menu hidden" id="office-menu" role="listbox" aria-label="कार्यालय चुनें">
+          <button type="button" class="office-option active" data-office="तहसील कार्यालय, नमूना जिला">तहसील कार्यालय, नमूना जिला</button>
+          <button type="button" class="office-option" data-office="तहसील कार्यालय, सदर">तहसील कार्यालय, सदर</button>
+          <button type="button" class="office-option" data-office="तहसील कार्यालय, रामनगर">तहसील कार्यालय, रामनगर</button>
+        </div>
+      </div>
+
+      <nav aria-label="मुख्य नेविगेशन">
+        <button type="button" class="nav-item active" data-view="dashboard" title="डैशबोर्ड (कुंजी 1)"><span>▦</span> <span class="nav-label">डैशबोर्ड</span> <kbd>01</kbd></button>
+        <button type="button" class="nav-item" data-view="applications" title="सभी आवेदन (कुंजी 2)"><span>▤</span> <span class="nav-label">सभी आवेदन</span> <kbd>02</kbd></button>
+        <button type="button" class="nav-item" data-view="reports" title="रिपोर्ट (कुंजी 3)"><span>◷</span> <span class="nav-label">रिपोर्ट</span> <kbd>03</kbd></button>
+        <button type="button" class="nav-item" data-view="profile" title="प्रोफ़ाइल (कुंजी 4)"><span>◉</span> <span class="nav-label">प्रोफ़ाइल</span> <kbd>04</kbd></button>
+        <button type="button" class="nav-item" data-view="settings" title="सेटिंग्स (कुंजी 5)"><span>⚙</span> <span class="nav-label">सेटिंग्स</span> <kbd>05</kbd></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="offline">
+          <div>
+            <strong>क्लाउड डेटाबेस</strong>
+            <span>खाते से सुरक्षित सिंक</span>
+          </div>
+          <button type="button" class="reset-mini-btn" id="seed-sample-btn" title="8 नमूना आवेदन जोड़ें">नमूना लोड</button>
+        </div>
+
+        <div class="user-menu-wrap">
+          <button type="button" class="user-mini" id="user-menu-btn" aria-expanded="false">
+            <div class="avatar" id="officer-avatar">अ</div>
+            <div>
+              <strong id="officer-name-label">अधिकारी</strong>
+              <span id="officer-role-label">नायब तहसीलदार</span>
+            </div>
+            <span class="dots" aria-hidden="true">•••</span>
+          </button>
+          <div class="user-menu hidden" id="user-menu">
+            <div class="user-menu-email" id="officer-email-label"></div>
+            <div class="user-menu-title">कार्यकारी डेस्क बदलें</div>
+            <button type="button" class="role-option" data-role="प्रारंभिक लिपिक" data-avatar="लि">प्रारंभिक लिपिक</button>
+            <button type="button" class="role-option" data-role="पटवारी / लेखपाल" data-avatar="प">पटवारी / लेखपाल</button>
+            <button type="button" class="role-option" data-role="राजस्व निरीक्षक" data-avatar="रा">राजस्व निरीक्षक</button>
+            <button type="button" class="role-option active" data-role="नायब तहसीलदार" data-avatar="अ">नायब तहसीलदार</button>
+            <div class="user-menu-sep"></div>
+            <button type="button" class="role-option" id="menu-open-profile">प्रोफ़ाइल देखें व संपादित करें</button>
+            <button type="button" class="role-option" id="menu-open-settings">सेटिंग्स</button>
+            <button type="button" class="logout-option" id="logout-btn">लॉग आउट करें</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">
+          <span id="topbar-office">तहसील कार्यालय, नमूना जिला</span>
+          <span class="crumb-sep">/</span>
+          <strong id="crumb-label">डैशबोर्ड</strong>
+        </div>
+        <div class="top-actions">
+          <span class="today" id="today"></span>
+          <div class="notif-wrap">
+            <button type="button" class="icon-button" id="notif-btn" title="तात्कालिक सूचनाएँ" aria-label="सूचनाएँ" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notif-count hidden" id="notif-count">0</span>
+            </button>
+            <div class="notif-popover hidden" id="notif-popover">
+              <div class="notif-head">
+                <strong>त्वरित ध्यान देने योग्य मामले</strong>
+                <span id="notif-sub">समय-सीमा / दस्तावेज़</span>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+            </div>
+          </div>
+          <div class="profile-pop-wrap">
+            <button type="button" class="top-avatar-btn" id="top-avatar-btn" title="प्रोफ़ाइल मेनू" aria-label="अधिकारी प्रोफ़ाइल" aria-expanded="false">
+              <span class="top-avatar" id="top-avatar">अ</span>
+            </button>
+            <div class="profile-popover hidden" id="profile-popover" role="dialog" aria-label="अधिकारी प्रोफ़ाइल सारांश">
+              <div class="profile-pop-head">
+                <div class="avatar profile-pop-avatar" id="pop-avatar">अ</div>
+                <div class="profile-pop-identity">
+                  <strong id="pop-name">अधिकारी</strong>
+                  <span id="pop-email"></span>
+                </div>
+              </div>
+              <div class="profile-pop-meta">
+                <div><span>कार्यालय</span><strong id="pop-office">तहसील कार्यालय, नमूना जिला</strong></div>
+                <div><span>कार्यकारी डेस्क</span><strong id="pop-desk">नायब तहसीलदार</strong></div>
+                <div><span>कार्यभार</span><strong id="pop-workload" class="tabular">0 लंबित · 0 निस्तारित</strong></div>
+              </div>
+              <div class="profile-pop-actions">
+                <button type="button" class="primary-button" id="popup-open-profile">प्रोफ़ाइल स्क्रीन खोलें</button>
+                <button type="button" class="secondary-button" id="popup-open-settings">सेटिंग्स</button>
+                <button type="button" class="secondary-button profile-pop-logout" id="popup-logout-btn">लॉग आउट करें</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section id="dashboard-view" class="view">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow" id="greeting-eyebrow">कार्यालयीन कामकाज</div>
+            <h1>नमस्कार, <span id="greeting-role">अधिकारी महोदय</span></h1>
+            <p>लंबित आय प्रमाण पत्र आवेदनों की समीक्षा, दस्तावेज़ सत्यापन और आगे की आवश्यक कार्रवाई।</p>
+          </div>
+          <button type="button" class="primary-button" id="new-app-btn">＋ नया आवेदन दर्ज करें</button>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>कुल लंबित आवेदन</span><span class="stat-icon blue">▤</span></div>
+            <strong id="stat-pending" class="tabular">0</strong>
+            <div class="stat-foot"><span class="muted">वर्तमान में कार्यवाही आवश्यक</span><span class="trend" id="stat-pending-foot">सक्रिय फाइलें</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>तत्काल ध्यान दें</span><span class="stat-icon red">⚑</span></div>
+            <strong id="stat-urgent" class="tabular">00</strong>
+            <div class="stat-foot"><span class="muted">समय-सीमा निकट / उच्च प्राथमिकता</span><span class="red-text">प्राथमिकता</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>निस्तारित आवेदन</span><span class="stat-icon green">✓</span></div>
+            <strong id="stat-done" class="tabular">00</strong>
+            <div class="stat-foot"><span class="muted" id="stat-done-breakdown">0 स्वीकृत · 0 अस्वीकृत</span><span class="green-text">निर्णय दर्ज</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>औसत लंबित अवधि</span><span class="stat-icon amber">◷</span></div>
+            <strong class="tabular"><span id="stat-avg-days">0.0</span> <small>दिन</small></strong>
+            <div class="stat-foot"><span class="muted">लंबित मामलों का औसत</span><span class="trend">15 दिन की समय-सीमा</span></div>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel priority-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>प्राथमिकता वाले आवेदन</h2>
+                <p>समय-सीमा और लंबित अवधि के अनुसार क्रमबद्ध</p>
+              </div>
+              <button type="button" class="text-button" id="all-apps-link">सभी आवेदन देखें →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>आवेदक / स्थान</th>
+                    <th>वर्तमान चरण</th>
+                    <th>लंबित</th>
+                    <th>प्राथमिकता</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="priority-rows"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel stage-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>चरण के अनुसार आवेदन</h2>
+                <p>कार्यभार की वर्तमान स्थिति</p>
+              </div>
+              <span class="subtle-tag tabular" id="stage-total-tag">कुल 0</span>
+            </div>
+            <div id="stage-breakdown" class="stage-breakdown"></div>
+            <div class="note-box">
+              <span>✦</span>
+              <div>
+                <strong>सेवा समय-सीमा निर्देश</strong>
+                <p>आय प्रमाण पत्र की अधिसूचित समय-सीमा १५ दिन है। अधूरे दस्तावेज़ या वापसी का कारण स्पष्ट रूप से दर्ज करें।</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel recent-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>हाल की गतिविधियाँ</h2>
+              <p>आवेदनों पर दर्ज नवीनतम टिप्पणियाँ एवं कार्रवाइयाँ</p>
+            </div>
+          </div>
+          <div id="recent-activity" class="activity-list"></div>
+        </section>
+      </section>
+
+      <section id="applications-view" class="view hidden">
+        <div class="page-heading compact">
+          <div>
+            <div class="eyebrow">आवेदन प्रबंधन</div>
+            <h1>सभी आवेदन</h1>
+            <p>आवेदन खोजें, दस्तावेज़ जाँचें और अगले चरण में भेजें।</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" class="secondary-button" id="export-csv-btn">↓ CSV डाउनलोड</button>
+            <button type="button" class="primary-button" id="new-app-btn-2">＋ नया आवेदन दर्ज करें</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="searchbox">
+              <span>⌕</span>
+              <input id="search-input" placeholder="आवेदन संख्या, आवेदक का नाम या गाँव खोजें..." />
+            </div>
+            <select id="stage-filter" aria-label="चरण फ़िल्टर">
+              <option value="all">सभी चरण</option>
+              <option value="0">आवेदन प्राप्ति</option>
+              <option value="1">पटवारी सत्यापन</option>
+              <option value="2">राजस्व निरीक्षक समीक्षा</option>
+              <option value="3">अंतिम निर्णय</option>
+              <option value="done">निस्तारित (सभी)</option>
+              <option value="approved">स्वीकृत</option>
+              <option value="rejected">अस्वीकृत</option>
+            </select>
+            <select id="priority-filter" aria-label="प्राथमिकता फ़िल्टर">
+              <option value="all">सभी प्राथमिकता</option>
+              <option value="urgent">तत्काल</option>
+              <option value="normal">सामान्य</option>
+            </select>
+            <select id="sort-filter" aria-label="क्रम">
+              <option value="age-desc">अवधि: अधिक से कम</option>
+              <option value="age-asc">अवधि: कम से अधिक</option>
+              <option value="income-desc">आय: अधिक से कम</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>आवेदक</th>
+                  <th>आवेदन संख्या</th>
+                  <th>चरण</th>
+                  <th>प्राप्ति दिनांक</th>
+                  <th>लंबित</th>
+                  <th>स्थिति</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="all-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports-view" class="view hidden">
+        <div class="page-heading compact">
+          <div>
+            <div class="eyebrow">कार्य विश्लेषण</div>
+            <h1>रिपोर्ट</h1>
+            <p>आवेदन निस्तारण गति, समय-सीमा अनुपालन और लंबित कार्यभार का लाइव विश्लेषण।</p>
+          </div>
+          <button type="button" class="secondary-button" id="export-report-btn">↓ रिपोर्ट CSV डाउनलोड</button>
+        </div>
+
+        <div class="stat-grid report-stat-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>निस्तारण दर</span><span class="stat-icon green">↗</span></div>
+            <strong class="tabular"><span id="report-disposal-rate">0</span><small>%</small></strong>
+            <div class="stat-foot"><span class="muted" id="report-disposal-detail">0 / 0 आवेदन निस्तारित</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>वापस भेजे गए मामले</span><span class="stat-icon amber">↶</span></div>
+            <strong id="report-returned" class="tabular">0</strong>
+            <div class="stat-foot"><span class="muted">दस्तावेज़ / सुधार टिप्पणियाँ</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>निर्णय हेतु लंबित</span><span class="stat-icon blue">◷</span></div>
+            <strong id="report-final" class="tabular">0</strong>
+            <div class="stat-foot"><span class="muted">नायब तहसीलदार स्तर</span></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>१५-दिन समय-सीमा के भीतर</span><span class="stat-icon green">✓</span></div>
+            <strong class="tabular"><span id="report-sla-rate">0</span><small>%</small></strong>
+            <div class="stat-foot"><span class="muted">अधिसूचित सेवा मानक</span></div>
+          </article>
+        </div>
+
+        <div class="content-grid report-grid">
+          <div class="panel report-panel">
+            <h2>प्रभाव मापने के संकेतक</h2>
+            <p>आवेदन इतिहास और टाइमस्टैम्प के आधार पर वास्तविक-समय के संकेतक।</p>
+            <div class="metric-row"><span>१५ दिनों में निस्तारित आवेदनों का अनुपात</span><strong id="metric-sla" class="tabular">0%</strong></div>
+            <div class="metric-row"><span>अपूर्ण दस्तावेज़ वाले लंबित आवेदन</span><strong id="metric-missing-docs" class="tabular">0</strong></div>
+            <div class="metric-row"><span>१३+ दिन से लंबित (जोखिम वाले) मामले</span><strong id="metric-at-risk" class="tabular">0</strong></div>
+            <div class="metric-row"><span>निर्णय व वापसी में कारण दर्ज अनुपात</span><strong id="metric-reason-rate" class="tabular">100%</strong></div>
+          </div>
+
+          <div class="panel report-panel">
+            <h2>चरणवार कार्यभार विवरण</h2>
+            <p>प्रत्येक डेस्क पर वर्तमान आवेदन संख्या</p>
+            <div id="report-stage-list" class="stage-breakdown"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="profile-view" class="view hidden">
+        <div class="page-heading compact">
+          <div>
+            <div class="eyebrow">खाता एवं प्राथमिकताएँ</div>
+            <h1>अधिकारी प्रोफ़ाइल</h1>
+            <p>अपना नाम, कार्यालय, कार्यकारी डेस्क और खाता सुरक्षा विवरण प्रबंधित करें।</p>
+          </div>
+          <button type="button" class="secondary-button" id="profile-logout-btn">लॉग आउट करें</button>
+        </div>
+
+        <div class="profile-grid">
+          <section class="panel profile-main-panel">
+            <div class="profile-hero">
+              <div class="profile-hero-avatar" id="profile-hero-avatar">अ</div>
+              <div class="profile-hero-info">
+                <h2 id="profile-hero-name">अधिकारी</h2>
+                <p id="profile-hero-email"></p>
+                <div class="profile-meta-line">
+                  <span id="profile-verified-text">सत्यापित खाता</span>
+                  <span aria-hidden="true">·</span>
+                  <span id="profile-provider-text">Google साइन-इन</span>
+                </div>
+              </div>
+            </div>
+
+            <form id="profile-form" class="profile-form">
+              <div class="form-two">
+                <label>अधिकारी का पूरा नाम
+                  <input type="text" name="name" id="profile-name-input" required maxlength="120" placeholder="अपना पूरा नाम लिखें" />
+                </label>
+                <label>अवतार संक्षिप्त अक्षर (1-2 अक्षर)
+                  <input type="text" name="avatarChar" id="profile-avatar-input" maxlength="2" placeholder="उदा. अ" />
+                </label>
+              </div>
+              <div class="form-two">
+                <label>नियुक्त कार्यालय
+                  <select name="office" id="profile-office-select" class="full-select">
+                    <option value="तहसील कार्यालय, नमूना जिला">तहसील कार्यालय, नमूना जिला</option>
+                    <option value="तहसील कार्यालय, सदर">तहसील कार्यालय, सदर</option>
+                    <option value="तहसील कार्यालय, रामनगर">तहसील कार्यालय, रामनगर</option>
+                  </select>
+                </label>
+                <label>कार्यकारी डेस्क
+                  <select name="desk" id="profile-desk-select" class="full-select">
+                    <option value="प्रारंभिक लिपिक">प्रारंभिक लिपिक</option>
+                    <option value="पटवारी / लेखपाल">पटवारी / लेखपाल</option>
+                    <option value="राजस्व निरीक्षक">राजस्व निरीक्षक</option>
+                    <option value="नायब तहसीलदार">नायब तहसीलदार</option>
+                  </select>
+                </label>
+              </div>
+              <label>पंजीकृत ईमेल पता (अपरिवर्तनीय)
+                <input type="email" id="profile-email-readonly" readonly class="readonly-input" />
+              </label>
+              <div class="profile-form-actions">
+                <button type="submit" class="primary-button" id="profile-save-btn">प्रोफ़ाइल बदलाव सहेजें</button>
+              </div>
+            </form>
+          </section>
+
+          <div class="profile-side-col">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>खाता एवं सुरक्षा</h2>
+                  <p>प्रमाणीकरण और सत्र स्थिति</p>
+                </div>
+              </div>
+              <div class="metric-row"><span>उपयोगकर्ता ID</span><strong id="profile-uid" class="mono"></strong></div>
+              <div class="metric-row"><span>लॉगिन माध्यम</span><strong id="profile-provider-badge">Google</strong></div>
+              <div class="metric-row"><span>ईमेल सत्यापन</span><strong id="profile-verify-badge">✓ सत्यापित</strong></div>
+              <div class="profile-security-actions">
+                <button type="button" class="secondary-button hidden" id="profile-reset-pass-btn">पासवर्ड रीसेट लिंक भेजें</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>कार्यभार सारांश</h2>
+                  <p>आपके खाते से जुड़े कुल आवेदन</p>
+                </div>
+                <button type="button" class="text-button" id="profile-view-apps-btn">आवेदन देखें →</button>
+              </div>
+              <div class="metric-row"><span>कुल दर्ज आवेदन</span><strong id="prof-stat-total" class="tabular">0</strong></div>
+              <div class="metric-row"><span>लंबित आवेदन</span><strong id="prof-stat-pending" class="tabular">0</strong></div>
+              <div class="metric-row"><span>तत्काल / समय-सीमा निकट</span><strong id="prof-stat-urgent" class="tabular">0</strong></div>
+              <div class="metric-row"><span>स्वीकृत / अस्वीकृत</span><strong id="prof-stat-done" class="tabular">0 / 0</strong></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings-view" class="view hidden">
+        <div class="page-heading compact">
+          <div>
+            <div class="eyebrow">पोर्टल प्राथमिकताएँ</div>
+            <h1>सेटिंग्स</h1>
+            <p>कार्यप्रवाह, समय-सीमा चेतावनी, तालिका प्रदर्शन और सूचना प्राथमिकताएँ अनुकूलित करें।</p>
+          </div>
+          <button type="button" class="secondary-button" id="reset-settings-btn">डिफ़ॉल्ट पर रीसेट करें</button>
+        </div>
+
+        <div class="settings-grid">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>कार्यप्रवाह एवं समय-सीमा</h2>
+                <p>प्राथमिकता और प्रारंभिक जाँच नियम</p>
+              </div>
+            </div>
+            <form id="settings-form" class="settings-form">
+              <div class="form-two">
+                <label>लॉगिन के बाद प्रारंभिक स्क्रीन
+                  <select name="defaultView" id="set-default-view" class="full-select">
+                    <option value="dashboard">डैशबोर्ड</option>
+                    <option value="applications">सभी आवेदन</option>
+                    <option value="reports">रिपोर्ट</option>
+                  </select>
+                </label>
+                <label>समय-सीमा चेतावनी सीमा (दिन)
+                  <select name="slaWarnDays" id="set-sla-days" class="full-select">
+                    <option value="10">10 दिन या अधिक</option>
+                    <option value="12">12 दिन या अधिक</option>
+                    <option value="13">13 दिन या अधिक (डिफ़ॉल्ट)</option>
+                    <option value="14">14 दिन या अधिक</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-two">
+                <label>AI आय समीक्षा सीमा (₹)
+                  <input type="number" name="incomeThreshold" id="set-income-threshold" min="50000" max="10000000" step="10000" />
+                </label>
+                <label>आवेदन सूची का डिफ़ॉल्ट क्रम
+                  <select name="defaultSort" id="set-default-sort" class="full-select">
+                    <option value="age-desc">अवधि: अधिक से कम</option>
+                    <option value="age-asc">अवधि: कम से अधिक</option>
+                    <option value="income-desc">आय: अधिक से कम</option>
+                  </select>
+                </label>
+              </div>
+              <div class="form-two">
+                <label>तालिका पंक्ति घनत्व
+                  <select name="density" id="set-density" class="full-select">
+                    <option value="comfortable">सामान्य (आरामदायक)</option>
+                    <option value="compact">सघन (एक साथ अधिक पंक्तियाँ)</option>
+                  </select>
+                </label>
+                <div class="settings-spacer"></div>
+              </div>
+
+              <div class="toggle-list">
+                <label class="toggle-row">
+                  <div>
+                    <strong>मामला खोलने पर AI जाँच स्वतः चलाएँ</strong>
+                    <span>आवेदन विवरण ड्रॉअर खोलते ही प्रारंभिक नियम-आधारित सुझाव दिखाएँ।</span>
+                  </div>
+                  <input type="checkbox" name="autoRunAi" id="set-auto-ai" class="toggle-input" />
+                </label>
+                <label class="toggle-row">
+                  <div>
+                    <strong>शीर्ष बार में अधिसूचना बैज संख्या दिखाएँ</strong>
+                    <span>त्वरित ध्यान देने योग्य मामलों की संख्या घंटी आइकन पर प्रदर्शित करें।</span>
+                  </div>
+                  <input type="checkbox" name="showNotifBadge" id="set-notif-badge" class="toggle-input" />
+                </label>
+              </div>
+
+              <div class="profile-form-actions">
+                <button type="submit" class="primary-button">सेटिंग्स सहेजें</button>
+              </div>
+            </form>
+          </section>
+
+          <div class="profile-side-col">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>डेटा प्रबंधन</h2>
+                  <p>नमूना रिकॉर्ड और निर्यात विकल्प</p>
+                </div>
+              </div>
+              <div class="settings-actions-stack">
+                <button type="button" class="secondary-button" id="settings-seed-btn">8 नमूना आवेदन लोड करें</button>
+                <button type="button" class="secondary-button" id="settings-export-btn">सभी आवेदन CSV डाउनलोड करें</button>
+                <button type="button" class="secondary-button" id="settings-open-profile-btn">अधिकारी प्रोफ़ाइल संपादित करें</button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>कीबोर्ड शॉर्टकट</h2>
+                  <p>तेज़ नेविगेशन के लिए कुंजियाँ</p>
+                </div>
+              </div>
+              <div class="metric-row"><span>डैशबोर्ड खोलें</span><kbd class="kbd-chip">1</kbd></div>
+              <div class="metric-row"><span>सभी आवेदन खोलें</span><kbd class="kbd-chip">2</kbd></div>
+              <div class="metric-row"><span>रिपोर्ट देखें</span><kbd class="kbd-chip">3</kbd></div>
+              <div class="metric-row"><span>प्रोफ़ाइल खोलें</span><kbd class="kbd-chip">4</kbd></div>
+              <div class="metric-row"><span>सेटिंग्स खोलें</span><kbd class="kbd-chip">5</kbd></div>
+              <div class="metric-row"><span>ड्रॉअर / पॉपअप बंद करें</span><kbd class="kbd-chip">Esc</kbd></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="drawer hidden" id="case-drawer" aria-label="आवेदन विवरण">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow">आवेदन विवरण</div>
+        <h2 id="drawer-name">आवेदक का नाम</h2>
+        <span id="drawer-id" class="mono"></span>
+      </div>
+      <button type="button" class="close-button" id="close-drawer" aria-label="बंद करें">×</button>
+    </div>
+    <div id="drawer-content"></div>
+  </aside>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">नया पंजीकरण</div>
+          <h2 id="modal-title">नया आवेदन दर्ज करें</h2>
+        </div>
+        <button type="button" class="close-button" id="close-modal" aria-label="बंद करें">×</button>
+      </div>
+      <form id="new-app-form">
+        <label>आवेदक का पूर्ण नाम
+          <input required name="name" maxlength="120" placeholder="उदा. पूजा पाटील" />
+        </label>
+        <div class="form-two">
+          <label>गाँव / क्षेत्र
+            <input required name="village" maxlength="120" placeholder="उदा. आदर्श नगर" />
+          </label>
+          <label>वार्षिक आय (₹)
+            <input required name="income" type="number" min="0" max="100000000" placeholder="उदा. 180000" />
+          </label>
+        </div>
+        <div class="form-two">
+          <label>आवेदन संख्या
+            <input required name="id" id="new-app-id-input" maxlength="40" pattern="[A-Za-z0-9\-_]+" placeholder="उदा. INC-2026-009" />
+          </label>
+          <label>प्राथमिकता
+            <select name="priority" class="full-select">
+              <option value="normal">सामान्य</option>
+              <option value="urgent">तत्काल</option>
+            </select>
+          </label>
+        </div>
+        <div class="doc-check-group">
+          <span class="group-label">प्राप्त दस्तावेज़ चिह्नित करें</span>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox" name="doc_id" checked /> पहचान पत्र</label>
+            <label class="check-item"><input type="checkbox" name="doc_addr" checked /> पते का प्रमाण</label>
+            <label class="check-item"><input type="checkbox" name="doc_income" /> आय का प्रमाण</label>
+            <label class="check-item"><input type="checkbox" name="doc_decl" /> स्व-घोषणा पत्र</label>
+          </div>
+        </div>
+        <label>प्रारंभिक टिप्पणी (वैकल्पिक)
+          <input name="report" maxlength="1000" placeholder="उदा. प्रारंभिक जाँच के लिए दर्ज" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" id="cancel-modal">रद्द करें</button>
+          <button type="submit" class="primary-button" id="save-app-btn">आवेदन सहेजें</button>
+        </div>
+      </form>
+      <p class="demo-warning">यह प्रविष्टि आपके सुरक्षित क्लाउड डेटाबेस में सहेजी जाएगी।</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

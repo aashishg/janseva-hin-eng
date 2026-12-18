@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "OfficerProfile": {
+      "title": "OfficerProfile",
+      "description": "Authenticated officer account profile and active desk preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "office": {
+          "type": "string",
+          "enum": [
+            "तहसील कार्यालय, नमूना जिला",
+            "तहसील कार्यालय, सदर",
+            "तहसील कार्यालय, रामनगर"
+          ]
+        },
+        "desk": {
+          "type": "string",
+          "enum": [
+            "प्रारंभिक लिपिक",
+            "पटवारी / लेखपाल",
+            "राजस्व निरीक्षक",
+            "नायब तहसीलदार"
+          ]
+        },
+        "avatarChar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "office",
+        "desk",
+        "avatarChar",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IncomeApplication": {
+      "title": "IncomeApplication",
+      "description": "Income certificate application processed through the four-stage revenue workflow.",
+      "type": "object",
+      "properties": {
+        "caseNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z0-9\\-_]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "office": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "village": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "income": {
+          "type": "number"
+        },
+        "received": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "age": {
+          "type": "number"
+        },
+        "stage": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "urgent"]
+        },
+        "docs": {
+          "type": "object",
+          "properties": {
+            "idCard": { "type": "boolean" },
+            "addressProof": { "type": "boolean" },
+            "incomeProof": { "type": "boolean" },
+            "selfDecl": { "type": "boolean" }
+          },
+          "required": ["idCard", "addressProof", "incomeProof", "selfDecl"]
+        },
+        "report": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "lastEventLabel": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "lastEventDesc": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "lastEventTime": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "caseNumber",
+        "ownerId",
+        "office",
+        "name",
+        "village",
+        "income",
+        "received",
+        "age",
+        "stage",
+        "status",
+        "priority",
+        "docs",
+        "report",
+        "lastEventLabel",
+        "lastEventDesc",
+        "lastEventTime",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApplicationHistoryEntry": {
+      "title": "ApplicationHistoryEntry",
+      "description": "Immutable workflow audit entry under an application.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "desc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "timeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "label", "desc", "timeLabel", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/OfficerProfile" },
+      "description": "Private officer profile containing name, email, office, and active desk."
+    },
+    "/applications/{appId}": {
+      "schema": { "$ref": "#/entities/IncomeApplication" },
+      "description": "Income certificate applications owned by an authenticated officer."
+    },
+    "/applications/{appId}/history/{entryId}": {
+      "schema": { "$ref": "#/entities/ApplicationHistoryEntry" },
+      "description": "Append-only action history entries for an application."
+    }
+  }
+}

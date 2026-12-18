@@ -1,0 +1,245 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isEmailVerified() && (
+        request.auth.token.email.lower() == 'aashishgangwani@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOffice(office) {
+      return office in [
+        'तहसील कार्यालय, नमूना जिला',
+        'तहसील कार्यालय, सदर',
+        'तहसील कार्यालय, रामनगर'
+      ];
+    }
+
+    function isValidDesk(desk) {
+      return desk in [
+        'प्रारंभिक लिपिक',
+        'पटवारी / लेखपाल',
+        'राजस्व निरीक्षक',
+        'नायब तहसीलदार'
+      ];
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'office', 'desk', 'avatarChar', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'name', 'email', 'office', 'desk', 'avatarChar', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        isValidOffice(data.office) &&
+        isValidDesk(data.desk) &&
+        data.avatarChar is string && data.avatarChar.size() >= 1 && data.avatarChar.size() <= 4 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDocs(docs) {
+      return docs is map &&
+        docs.keys().hasAll(['idCard', 'addressProof', 'incomeProof', 'selfDecl']) &&
+        docs.keys().hasOnly(['idCard', 'addressProof', 'incomeProof', 'selfDecl']) &&
+        docs.idCard is bool &&
+        docs.addressProof is bool &&
+        docs.incomeProof is bool &&
+        docs.selfDecl is bool;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+          'caseNumber', 'ownerId', 'office', 'name', 'village', 'income',
+          'received', 'age', 'stage', 'status', 'priority', 'docs',
+          'report', 'lastEventLabel', 'lastEventDesc', 'lastEventTime',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'caseNumber', 'ownerId', 'office', 'name', 'village', 'income',
+          'received', 'age', 'stage', 'status', 'priority', 'docs',
+          'report', 'lastEventLabel', 'lastEventDesc', 'lastEventTime',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.caseNumber is string && data.caseNumber.size() >= 3 && data.caseNumber.size() <= 40 &&
+        data.caseNumber.matches('^[A-Za-z0-9\\-_]+$') &&
+        isValidId(data.ownerId) &&
+        data.office is string && data.office.size() >= 2 && data.office.size() <= 120 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.village is string && data.village.size() >= 1 && data.village.size() <= 120 &&
+        data.income is number && data.income >= 0 && data.income <= 100000000 &&
+        data.received is string && data.received.size() >= 1 && data.received.size() <= 60 &&
+        data.age is number && data.age >= 0 && data.age <= 3650 &&
+        data.stage is int && data.stage >= 0 && data.stage <= 3 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.priority in ['normal', 'urgent'] &&
+        isValidDocs(data.docs) &&
+        data.report is string && data.report.size() <= 1000 &&
+        data.lastEventLabel is string && data.lastEventLabel.size() <= 100 &&
+        data.lastEventDesc is string && data.lastEventDesc.size() <= 300 &&
+        data.lastEventTime is string && data.lastEventTime.size() <= 60 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidHistoryEntry(data) {
+      return data.keys().hasAll(['ownerId', 'label', 'desc', 'timeLabel', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'label', 'desc', 'timeLabel', 'createdAt']) &&
+        isValidId(data.ownerId) &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 100 &&
+        data.desc is string && data.desc.size() >= 1 && data.desc.size() <= 500 &&
+        data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 60 &&
+        data.createdAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isEmailVerified() &&
+        isOwner(userId) &&
+        isValidUser(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isEmailVerified() &&
+        isOwner(userId) &&
+        isValidUser(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'office', 'desk', 'avatarChar', 'updatedAt']) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /applications/{appId} {
+      allow get: if isValidId(appId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(appId) &&
+        isEmailVerified() &&
+        isValidApplication(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().stage == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(appId) &&
+        isEmailVerified() &&
+        isValidApplication(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().caseNumber == existing().caseNumber &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status == 'pending' &&
+            (
+              // Action 1: Advance stage (0->1, 1->2, 2->3)
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'priority', 'lastEventLabel', 'lastEventDesc', 'lastEventTime', 'updatedAt']) &&
+                incoming().stage == existing().stage + 1 &&
+                incoming().status == 'pending'
+              ) ||
+              // Action 2: Return for correction (optional stage step-back)
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['stage', 'lastEventLabel', 'lastEventDesc', 'lastEventTime', 'updatedAt']) &&
+                incoming().stage <= existing().stage &&
+                incoming().status == 'pending'
+              ) ||
+              // Action 3: Update document checklist
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['docs', 'lastEventLabel', 'lastEventDesc', 'lastEventTime', 'updatedAt']) &&
+                incoming().status == 'pending'
+              ) ||
+              // Action 4: Update field verification report
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['report', 'lastEventLabel', 'lastEventDesc', 'lastEventTime', 'updatedAt']) &&
+                incoming().status == 'pending'
+              ) ||
+              // Action 5: Add officer note
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['lastEventLabel', 'lastEventDesc', 'lastEventTime', 'updatedAt']) &&
+                incoming().status == 'pending'
+              ) ||
+              // Action 6: Final approve/reject decision at stage 3
+              (
+                existing().stage == 3 &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastEventLabel', 'lastEventDesc', 'lastEventTime', 'updatedAt']) &&
+                incoming().status in ['approved', 'rejected']
+              )
+            )
+          )
+        );
+
+      allow delete: if isValidId(appId) && isEmailVerified() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      match /history/{entryId} {
+        allow get: if isValidId(appId) && isValidId(entryId) && isSignedIn() && (
+          get(/databases/$(database)/documents/applications/$(appId)).data.ownerId == request.auth.uid ||
+          isAdmin()
+        );
+        allow list: if isValidId(appId) && isSignedIn() && (
+          get(/databases/$(database)/documents/applications/$(appId)).data.ownerId == request.auth.uid ||
+          isAdmin()
+        );
+        allow create: if isValidId(appId) && isValidId(entryId) &&
+          isEmailVerified() &&
+          isValidHistoryEntry(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          existsAfter(/databases/$(database)/documents/applications/$(appId)) &&
+          (
+            getAfter(/databases/$(database)/documents/applications/$(appId)).data.ownerId == request.auth.uid ||
+            isAdmin()
+          );
+        allow update, delete: if false;
+      }
+    }
+  }
+}

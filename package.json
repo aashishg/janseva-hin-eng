@@ -1,0 +1,18 @@
+{
+  "name": "janseva-hindi",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check src/firebase-errors.mjs && node --check src/firebase.mjs && node --check src/app.mjs",
+    "lint": "node --check server.js && node --check src/firebase-errors.mjs && node --check src/firebase.mjs && node --check src/app.mjs && npx eslint firestore.rules"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0"
+  }
+}
