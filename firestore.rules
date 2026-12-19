@@ -40,18 +40,18 @@ service cloud.firestore {
 
     function isValidOffice(office) {
       return office in [
-        'तहसील कार्यालय, नमूना जिला',
-        'तहसील कार्यालय, सदर',
-        'तहसील कार्यालय, रामनगर'
+        'Tehsil Office, Sample District',
+        'Tehsil Office, Sadar',
+        'Tehsil Office, Ramnagar'
       ];
     }
 
     function isValidDesk(desk) {
       return desk in [
-        'प्रारंभिक लिपिक',
-        'पटवारी / लेखपाल',
-        'राजस्व निरीक्षक',
-        'नायब तहसीलदार'
+        'Intake Clerk',
+        'Field Officer / Patwari',
+        'Revenue Inspector',
+        'Naib Tehsildar'
       ];
     }
 

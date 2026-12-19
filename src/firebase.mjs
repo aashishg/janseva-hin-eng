@@ -9,6 +9,9 @@ import {
   updateProfile,
   sendEmailVerification,
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
+  applyActionCode,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
 import {
@@ -63,6 +66,9 @@ export {
   updateProfile,
   sendEmailVerification,
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
+  applyActionCode,
   signOut,
   doc,
   getDoc,

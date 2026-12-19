@@ -9,6 +9,9 @@ import {
   updateProfile,
   sendEmailVerification,
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
+  applyActionCode,
   signOut,
   doc,
   getDoc,
@@ -25,126 +28,160 @@ import {
   serverTimestamp
 } from "./firebase.mjs";
 import { OperationType, handleFirestoreError } from "./firebase-errors.mjs";
+import {
+  VALID_LANGUAGES,
+  getInitialLanguage,
+  setActiveLanguage,
+  getDateLocale,
+  t,
+  officeDisplayName,
+  deskDisplayName,
+  stageDisplayName,
+  docDisplayName,
+  eventDisplayLabel,
+  applyStaticTranslations
+} from "./i18n.mjs";
 
 const STAGES = [
-  "आवेदन प्राप्ति",
-  "पटवारी सत्यापन",
-  "राजस्व निरीक्षक समीक्षा",
-  "अंतिम निर्णय"
+  "Application Intake",
+  "Field Verification",
+  "Inspector Review",
+  "Final Decision"
 ];
 
 const DOC_FIELDS = [
-  ["idCard", "पहचान पत्र"],
-  ["addressProof", "पते का प्रमाण"],
-  ["incomeProof", "आय का प्रमाण"],
-  ["selfDecl", "स्व-घोषणा पत्र"]
+  ["idCard", "Identity Card"],
+  ["addressProof", "Address Proof"],
+  ["incomeProof", "Income Proof"],
+  ["selfDecl", "Self-Declaration"]
 ];
 
 const VALID_OFFICES = [
-  "तहसील कार्यालय, नमूना जिला",
-  "तहसील कार्यालय, सदर",
-  "तहसील कार्यालय, रामनगर"
+  "Tehsil Office, Sample District",
+  "Tehsil Office, Sadar",
+  "Tehsil Office, Ramnagar"
 ];
 
 const VALID_DESKS = [
-  "प्रारंभिक लिपिक",
-  "पटवारी / लेखपाल",
-  "राजस्व निरीक्षक",
-  "नायब तहसीलदार"
+  "Intake Clerk",
+  "Field Officer / Patwari",
+  "Revenue Inspector",
+  "Naib Tehsildar"
 ];
+
+const LEGACY_OFFICE_MAP = {
+  "तहसील कार्यालय, नमूना जिला": "Tehsil Office, Sample District",
+  "तहसील कार्यालय, सदर": "Tehsil Office, Sadar",
+  "तहसील कार्यालय, रामनगर": "Tehsil Office, Ramnagar"
+};
+
+const LEGACY_DESK_MAP = {
+  "प्रारंभिक लिपिक": "Intake Clerk",
+  "पटवारी / लेखपाल": "Field Officer / Patwari",
+  "राजस्व निरीक्षक": "Revenue Inspector",
+  "नायब तहसीलदार": "Naib Tehsildar"
+};
+
+const LEGACY_AVATAR_MAP = {
+  "लि": "IC",
+  "प": "FO",
+  "रा": "RI",
+  "अ": "NT"
+};
 
 const SAMPLE_APPLICATIONS = [
   {
     caseNumber: "INC-2026-001",
-    name: "स्नेहा देशमुख",
-    village: "नमूना नगर पूर्व",
+    name: "Sneha Deshmukh",
+    village: "Sample Nagar East",
     income: 185000,
-    received: "१० दिसम्बर २०२६",
+    received: "10 December 2026",
     age: 8,
     priority: "urgent",
     docs: { idCard: true, addressProof: true, incomeProof: true, selfDecl: true },
-    report: "परिवार की घोषित वार्षिक आय ₹१,८५,००० है। उपलब्ध दस्तावेज़ों में नाम और पता आवेदन से मेल खाते हैं।"
+    report: "Declared annual family income is ₹1,85,000. Name and address on uploaded documents match the application."
   },
   {
     caseNumber: "INC-2026-002",
-    name: "राहुल शिंदे",
-    village: "शिवाजी नगर पश्चिम",
+    name: "Rahul Shinde",
+    village: "Shivaji Nagar West",
     income: 240000,
-    received: "१२ दिसम्बर २०२६",
+    received: "12 December 2026",
     age: 6,
     priority: "urgent",
     docs: { idCard: true, addressProof: true, incomeProof: true, selfDecl: true },
-    report: "वेतन पर्ची की राशि और आवेदन में घोषित वार्षिक आय में अंतर दिखता है। आवेदक से स्पष्टीकरण आवश्यक है।"
+    report: "Discrepancy observed between salary slip figures and declared annual income. Clarification required from applicant."
   },
   {
     caseNumber: "INC-2026-003",
-    name: "मीनाक्षी जाधव",
-    village: "आदर्श नगर",
+    name: "Meenakshi Jadhav",
+    village: "Adarsh Nagar",
     income: 125000,
-    received: "१४ दिसम्बर २०२६",
+    received: "14 December 2026",
     age: 4,
     priority: "normal",
     docs: { idCard: true, addressProof: true, incomeProof: false, selfDecl: true },
-    report: "आय का प्रमाण अपलोड नहीं किया गया है। परिवार के आय-स्रोत के संबंध में क्षेत्रीय जाँच करें।"
+    report: "Income proof has not been uploaded. Conduct field verification regarding family income sources."
   },
   {
     caseNumber: "INC-2026-004",
-    name: "अमोल पाटील",
-    village: "शांति विहार",
+    name: "Amol Patil",
+    village: "Shanti Vihar",
     income: 310000,
-    received: "१६ दिसम्बर २०२६",
+    received: "16 December 2026",
     age: 2,
     priority: "normal",
     docs: { idCard: true, addressProof: true, incomeProof: true, selfDecl: false },
-    report: "आवेदन की प्रारंभिक जाँच अपेक्षित है। स्व-घोषणा पत्र संलग्न नहीं है।"
+    report: "Initial application review pending. Self-declaration form is not attached."
   },
   {
     caseNumber: "INC-2026-005",
-    name: "फराह खान",
-    village: "विकास नगर",
+    name: "Farah Khan",
+    village: "Vikas Nagar",
     income: 165000,
-    received: "०८ दिसम्बर २०२६",
+    received: "08 December 2026",
     age: 10,
     priority: "urgent",
     docs: { idCard: true, addressProof: true, incomeProof: true, selfDecl: true },
-    report: "आवेदक द्वारा दिया गया पता स्थानीय अभिलेखों से सत्यापित करना बाकी है।"
+    report: "Residential address provided by the applicant remains to be verified against local revenue records."
   },
   {
     caseNumber: "INC-2026-006",
-    name: "प्रवीण मोरे",
-    village: "सुभाष नगर",
+    name: "Pravin More",
+    village: "Subhash Nagar",
     income: 275000,
-    received: "१५ दिसम्बर २०२६",
+    received: "15 December 2026",
     age: 3,
     priority: "normal",
     docs: { idCard: true, addressProof: true, incomeProof: true, selfDecl: true },
-    report: "सभी दस्तावेज़ उपलब्ध हैं; क्षेत्रीय सत्यापन के लिए अग्रेषित करें।"
+    report: "All documents are available; forward for field verification."
   },
   {
     caseNumber: "INC-2026-007",
-    name: "कविता कदम",
-    village: "नवजीवन कॉलोनी",
+    name: "Kavita Kadam",
+    village: "Navjeevan Colony",
     income: 98000,
-    received: "१७ दिसम्बर २०२६",
+    received: "17 December 2026",
     age: 1,
     priority: "normal",
     docs: { idCard: true, addressProof: true, incomeProof: true, selfDecl: true },
-    report: "नया आवेदन प्राप्त। प्रारंभिक जाँच शुरू करें।"
+    report: "New application received. Begin initial verification."
   },
   {
     caseNumber: "INC-2026-008",
-    name: "नितीन सावंत",
-    village: "सरस्वती विहार",
+    name: "Nitin Sawant",
+    village: "Saraswati Vihar",
     income: 220000,
-    received: "०५ दिसम्बर २०२६",
+    received: "05 December 2026",
     age: 13,
     priority: "urgent",
     docs: { idCard: true, addressProof: true, incomeProof: true, selfDecl: true },
-    report: "आवेदन १५ दिनों की अधिसूचित समय-सीमा के करीब है। रिपोर्ट में आय-स्रोत की प्रविष्टि जाँचें।"
+    report: "Application is close to the 15-day notified service timeline. Verify income-source entries in the report."
   }
 ];
 
 const DEFAULT_SETTINGS = Object.freeze({
+  language: "en",
   defaultView: "dashboard",
   slaWarnDays: 13,
   incomeThreshold: 250000,
@@ -156,7 +193,8 @@ const DEFAULT_SETTINGS = Object.freeze({
 
 let currentUser = null;
 let currentProfile = null;
-let currentSettings = { ...DEFAULT_SETTINGS };
+let currentSettings = { ...DEFAULT_SETTINGS, language: getInitialLanguage() };
+let currentView = "dashboard";
 let apps = [];
 let appsUnsubscribe = null;
 let selectedId = null;
@@ -170,10 +208,12 @@ function getSettingsKey(uid) {
 }
 
 function loadSettings(uid) {
+  const fallbackLang = getInitialLanguage();
   try {
     const raw = JSON.parse(localStorage.getItem(getSettingsKey(uid)) || "null");
     if (raw && typeof raw === "object") {
       return {
+        language: VALID_LANGUAGES.includes(raw.language) ? raw.language : fallbackLang,
         defaultView: ["dashboard", "applications", "reports"].includes(raw.defaultView) ? raw.defaultView : DEFAULT_SETTINGS.defaultView,
         slaWarnDays: [10, 12, 13, 14].includes(Number(raw.slaWarnDays)) ? Number(raw.slaWarnDays) : DEFAULT_SETTINGS.slaWarnDays,
         incomeThreshold: Number(raw.incomeThreshold) >= 50000 ? Number(raw.incomeThreshold) : DEFAULT_SETTINGS.incomeThreshold,
@@ -186,18 +226,76 @@ function loadSettings(uid) {
   } catch {
     // Ignore invalid storage
   }
-  return { ...DEFAULT_SETTINGS };
+  return { ...DEFAULT_SETTINGS, language: fallbackLang };
 }
 
 function saveSettings(uid, next) {
-  currentSettings = { ...DEFAULT_SETTINGS, ...next };
-  localStorage.setItem(getSettingsKey(uid), JSON.stringify(currentSettings));
+  const language = VALID_LANGUAGES.includes(next?.language) ? next.language : currentSettings.language;
+  currentSettings = { ...DEFAULT_SETTINGS, ...next, language };
+  setActiveLanguage(language);
+  try {
+    localStorage.setItem(getSettingsKey(uid), JSON.stringify(currentSettings));
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function refreshDateUI() {
+  const now = new Date();
+  const locale = getDateLocale();
+  const todayEl = $("#today");
+  if (todayEl) {
+    todayEl.textContent = now.toLocaleDateString(locale, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+  const eyebrowEl = $("#greeting-eyebrow");
+  if (eyebrowEl) {
+    const weekday = now.toLocaleDateString(locale, { weekday: "long" });
+    eyebrowEl.textContent = t("greetingEyebrow", { weekday });
+  }
+}
+
+function updateCrumbLabel(v) {
+  const crumbMap = {
+    dashboard: t("crumbDashboard"),
+    applications: t("crumbApplications"),
+    reports: t("crumbReports"),
+    profile: t("crumbProfile"),
+    settings: t("crumbSettings")
+  };
+  const el = $("#crumb-label");
+  if (el) el.textContent = crumbMap[v] || t("crumbDashboard");
+}
+
+function applyLanguageUI(lang) {
+  const active = setActiveLanguage(lang);
+  currentSettings.language = active;
+  applyStaticTranslations();
+  refreshDateUI();
+  updateCrumbLabel(currentView);
+  const langSelect = $("#set-language");
+  if (langSelect) langSelect.value = active;
+  if (currentProfile) {
+    applyProfileToUI(currentProfile);
+  }
+  if (currentUser && currentUser.emailVerified) {
+    render();
+    if (selectedId) {
+      openCase(selectedId, false, false);
+    }
+  }
 }
 
 function applySettingsToUI() {
   document.body.classList.toggle("compact-tables", currentSettings.density === "compact");
   $("#sort-filter").value = currentSettings.defaultSort;
 
+  const langSelect = $("#set-language");
+  if (langSelect) langSelect.value = currentSettings.language;
   $("#set-default-view").value = currentSettings.defaultView;
   $("#set-sla-days").value = String(currentSettings.slaWarnDays);
   $("#set-income-threshold").value = String(currentSettings.incomeThreshold);
@@ -219,17 +317,18 @@ const esc = (s) =>
 
 function nowStamp() {
   const now = new Date();
+  const locale = getDateLocale();
   return (
-    now.toLocaleDateString("hi-IN", { day: "numeric", month: "long" }) +
+    now.toLocaleDateString(locale, { day: "numeric", month: "short" }) +
     " · " +
-    now.toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" })
+    now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })
   );
 }
 
 function stageName(a) {
-  if (a.status === "approved") return "स्वीकृत";
-  if (a.status === "rejected") return "अस्वीकृत";
-  return STAGES[a.stage] || STAGES[0];
+  if (a.status === "approved") return t("statusApproved");
+  if (a.status === "rejected") return t("statusRejected");
+  return stageDisplayName(a.stage ?? 0);
 }
 
 function stageClass(a) {
@@ -239,50 +338,69 @@ function stageClass(a) {
 }
 
 function statusPillHtml(a) {
-  if (a.status === "approved") return `<span class="status-pill approved">स्वीकृत</span>`;
-  if (a.status === "rejected") return `<span class="status-pill rejected">अस्वीकृत</span>`;
+  if (a.status === "approved") return `<span class="status-pill approved">${esc(t("statusApproved"))}</span>`;
+  if (a.status === "rejected") return `<span class="status-pill rejected">${esc(t("statusRejected"))}</span>`;
   const urgent = a.priority === "urgent" || a.age >= currentSettings.slaWarnDays;
-  return `<span class="status-pill ${urgent ? "urgent" : "normal"}">${urgent ? "तत्काल" : "सामान्य"}</span>`;
+  return `<span class="status-pill ${urgent ? "urgent" : "normal"}">${esc(urgent ? t("priorityUrgent") : t("priorityNormal"))}</span>`;
 }
 
 let toastTimer = null;
 function toast(msg) {
-  const t = $("#toast");
-  t.textContent = msg;
-  t.classList.add("show");
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
 function translateAuthError(err) {
   const code = err?.code || "";
-  if (code === "auth/operation-not-allowed") {
-    return "ईमेल/पासवर्ड साइन-इन अभी Firebase Console में सक्रिय नहीं है। कृपया ऊपर 'Google से साइन इन / साइन अप करें' बटन का उपयोग करें, या Firebase Console > Authentication > Sign-in method में Email/Password सक्षम करें।";
-  }
+  if (code === "auth/operation-not-allowed") return t("errOpNotAllowed");
   if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
-    return "ईमेल या पासवर्ड गलत है। कृपया पुनः जाँचें।";
+    return t("errInvalidCred");
   }
-  if (code === "auth/email-already-in-use") {
-    return "इस ईमेल पते से पहले से खाता मौजूद है। कृपया लॉगिन करें।";
-  }
-  if (code === "auth/weak-password") {
-    return "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।";
-  }
-  if (code === "auth/invalid-email") {
-    return "कृपया मान्य ईमेल पता दर्ज करें।";
-  }
-  if (code === "auth/popup-closed-by-user") {
-    return "Google साइन-इन विंडो बंद कर दी गई। कृपया पुनः प्रयास करें।";
-  }
-  if (code === "auth/too-many-requests") {
-    return "बहुत अधिक प्रयास किए गए हैं। कृपया कुछ देर बाद पुनः प्रयास करें।";
-  }
-  return err?.message || "प्रमाणीकरण में त्रुटि हुई। कृपया पुनः प्रयास करें।";
+  if (code === "auth/email-already-in-use") return t("errEmailInUse");
+  if (code === "auth/weak-password") return t("errWeakPass");
+  if (code === "auth/invalid-email") return t("errInvalidEmail");
+  if (code === "auth/popup-closed-by-user") return t("errPopupClosed");
+  if (code === "auth/too-many-requests") return t("errTooManyRequests");
+  if (code === "auth/expired-action-code" || code === "auth/invalid-action-code") return t("errExpiredCode");
+  return err?.message || t("errAuthGeneric");
 }
 
 function showAuthFeedback(type, msg) {
   const errEl = $("#auth-error");
   const okEl = $("#auth-success");
+  errEl.classList.add("hidden");
+  okEl.classList.add("hidden");
+  if (!msg) return;
+  if (type === "error") {
+    errEl.textContent = msg;
+    errEl.classList.remove("hidden");
+  } else {
+    okEl.textContent = msg;
+    okEl.classList.remove("hidden");
+  }
+}
+
+function showForgotFeedback(type, msg) {
+  const errEl = $("#forgot-error");
+  const okEl = $("#forgot-success");
+  errEl.classList.add("hidden");
+  okEl.classList.add("hidden");
+  if (!msg) return;
+  if (type === "error") {
+    errEl.textContent = msg;
+    errEl.classList.remove("hidden");
+  } else {
+    okEl.textContent = msg;
+    okEl.classList.remove("hidden");
+  }
+}
+
+function showResetFeedback(type, msg) {
+  const errEl = $("#reset-error");
+  const okEl = $("#reset-success");
   errEl.classList.add("hidden");
   okEl.classList.add("hidden");
   if (!msg) return;
@@ -310,49 +428,153 @@ function setScreenState(state) {
   $("#auth-loading-screen").classList.toggle("hidden", state !== "loading");
   $("#auth-screen").classList.toggle("hidden", state !== "auth");
   $("#verify-screen").classList.toggle("hidden", state !== "verify");
+  $("#forgot-screen").classList.toggle("hidden", state !== "forgot");
+  $("#reset-password-screen").classList.toggle("hidden", state !== "reset");
   $("#app-shell").classList.toggle("hidden", state !== "app");
 }
 
+let activeResetOobCode = null;
+let forgotCooldownTimer = null;
+
+function getAuthActionParams() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    mode: params.get("mode") || "",
+    oobCode: params.get("oobCode") || ""
+  };
+}
+
+function openAuthScreen({ updateUrl = true } = {}) {
+  showAuthFeedback(null, "");
+  if (updateUrl && window.location.pathname !== "/") {
+    window.history.pushState({ page: "auth" }, "", "/");
+  }
+  setScreenState("auth");
+}
+
+function openForgotPasswordPage({ updateUrl = true, prefillEmail = "" } = {}) {
+  showForgotFeedback(null, "");
+  const loginEmail = $("#login-form input[name='email']")?.value?.trim() || "";
+  const targetEmail = (prefillEmail || loginEmail).trim();
+  if (targetEmail && $("#forgot-email-input")) {
+    $("#forgot-email-input").value = targetEmail;
+  }
+  if (updateUrl && window.location.pathname !== "/forgot-password") {
+    window.history.pushState({ page: "forgot" }, "", "/forgot-password");
+  }
+  setScreenState("forgot");
+  $("#forgot-email-input")?.focus();
+}
+
+async function sendPasswordResetSafely(email) {
+  const actionCodeSettings = {
+    url: `${window.location.origin}/`,
+    handleCodeInApp: false
+  };
+  try {
+    await sendPasswordResetEmail(auth, email, actionCodeSettings);
+  } catch (error) {
+    if (error?.code === "auth/unauthorized-continue-uri" || error?.code === "auth/invalid-continue-uri") {
+      await sendPasswordResetEmail(auth, email);
+      return;
+    }
+    throw error;
+  }
+}
+
+async function handleAuthActionParams() {
+  const { mode, oobCode } = getAuthActionParams();
+  if (!mode || !oobCode) return false;
+
+  if (mode === "resetPassword") {
+    activeResetOobCode = oobCode;
+    showResetFeedback(null, "");
+    $("#reset-title").textContent = t("resetTitleChoose");
+    $("#reset-subtitle").textContent = t("resetSubtitleVerifying");
+    $("#reset-password-form").classList.add("hidden");
+    $("#reset-expired-actions").classList.add("hidden");
+    $("#reset-done-actions").classList.add("hidden");
+    setScreenState("reset");
+
+    try {
+      const email = await verifyPasswordResetCode(auth, oobCode);
+      $("#reset-subtitle").textContent = t("resetSubtitleFor", { email });
+      $("#reset-password-form").classList.remove("hidden");
+      $("#reset-new-password")?.focus();
+    } catch (error) {
+      activeResetOobCode = null;
+      $("#reset-title").textContent = t("resetTitleExpired");
+      $("#reset-subtitle").textContent = t("resetSubtitleExpired");
+      showResetFeedback("error", translateAuthError(error));
+      $("#reset-expired-actions").classList.remove("hidden");
+    }
+    return true;
+  }
+
+  if (mode === "verifyEmail") {
+    try {
+      await applyActionCode(auth, oobCode);
+      if (auth.currentUser) {
+        await auth.currentUser.reload();
+      }
+      window.history.replaceState({}, "", "/");
+      toast(t("verifyEmailDoneToast"));
+    } catch (error) {
+      window.history.replaceState({}, "", "/");
+      showAuthFeedback("error", translateAuthError(error));
+    }
+    return false;
+  }
+
+  return false;
+}
+
 function openView(v) {
+  currentView = v;
   document.querySelectorAll(".view").forEach((x) => x.classList.add("hidden"));
   $("#" + v + "-view").classList.remove("hidden");
   document.querySelectorAll(".nav-item").forEach((x) => {
     x.classList.toggle("active", x.dataset.view === v);
   });
-  $("#crumb-label").textContent = {
-    dashboard: "डैशबोर्ड",
-    applications: "सभी आवेदन",
-    reports: "रिपोर्ट",
-    profile: "अधिकारी प्रोफ़ाइल",
-    settings: "सेटिंग्स"
-  }[v];
+  updateCrumbLabel(v);
 }
 
 function getProviderSummary() {
   const providers = currentUser?.providerData || [];
   const isGoogle = providers.some((p) => p.providerId === "google.com");
   return isGoogle
-    ? { label: "Google खाता", short: "Google", isPassword: false }
-    : { label: "ईमेल एवं पासवर्ड", short: "ईमेल/पासवर्ड", isPassword: true };
+    ? { label: t("providerGoogleLabel"), short: t("providerGoogleShort"), isPassword: false }
+    : { label: t("providerPassLabel"), short: t("providerPassShort"), isPassword: true };
 }
 
-function applyProfileToUI(profile) {
+function normalizeProfileFields(profile) {
+  const mappedOffice = LEGACY_OFFICE_MAP[profile.office] || profile.office;
+  const mappedDesk = LEGACY_DESK_MAP[profile.desk] || profile.desk;
+  const office = VALID_OFFICES.includes(mappedOffice) ? mappedOffice : VALID_OFFICES[0];
+  const desk = VALID_DESKS.includes(mappedDesk) ? mappedDesk : VALID_DESKS[3];
+  const name = profile.name || t("officerDefault");
+  const mappedAvatar = LEGACY_AVATAR_MAP[profile.avatarChar] || profile.avatarChar;
+  const avatarChar = (mappedAvatar || name || "O").trim().slice(0, 2) || "O";
+  return { ...profile, office, desk, name, avatarChar };
+}
+
+function applyProfileToUI(rawProfile) {
+  const profile = normalizeProfileFields(rawProfile);
   currentProfile = profile;
-  const office = VALID_OFFICES.includes(profile.office) ? profile.office : VALID_OFFICES[0];
-  const desk = VALID_DESKS.includes(profile.desk) ? profile.desk : VALID_DESKS[3];
-  const name = profile.name || "अधिकारी";
-  const avatarChar = (profile.avatarChar || name || "अ").trim().slice(0, 2) || "अ";
+  const { office, desk, name, avatarChar } = profile;
+  const officeLabel = officeDisplayName(office);
+  const deskLabel = deskDisplayName(desk);
   const email = profile.email || currentUser?.email || "";
   const prov = getProviderSummary();
 
-  $("#current-office-label").textContent = office;
-  $("#topbar-office").textContent = office;
+  $("#current-office-label").textContent = officeLabel;
+  $("#topbar-office").textContent = officeLabel;
   document.querySelectorAll(".office-option").forEach((b) => {
     b.classList.toggle("active", b.dataset.office === office);
   });
 
   $("#officer-name-label").textContent = name;
-  $("#officer-role-label").textContent = desk;
+  $("#officer-role-label").textContent = deskLabel;
   $("#officer-email-label").textContent = email;
   $("#officer-avatar").textContent = avatarChar;
   $("#top-avatar").textContent = avatarChar;
@@ -365,8 +587,8 @@ function applyProfileToUI(profile) {
   $("#pop-avatar").textContent = avatarChar;
   $("#pop-name").textContent = name;
   $("#pop-email").textContent = email;
-  $("#pop-office").textContent = office;
-  $("#pop-desk").textContent = desk;
+  $("#pop-office").textContent = officeLabel;
+  $("#pop-desk").textContent = deskLabel;
 
   // Populate Profile Screen
   $("#profile-hero-avatar").textContent = avatarChar;
@@ -394,13 +616,27 @@ async function ensureUserProfile(user) {
   }
 
   if (snap.exists()) {
-    return snap.data();
+    const raw = snap.data();
+    const normalized = normalizeProfileFields(raw);
+    if (raw.office !== normalized.office || raw.desk !== normalized.desk || raw.avatarChar !== normalized.avatarChar) {
+      try {
+        await updateDoc(userRef, {
+          office: normalized.office,
+          desk: normalized.desk,
+          avatarChar: normalized.avatarChar,
+          updatedAt: serverTimestamp()
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path, auth);
+      }
+    }
+    return normalized;
   }
 
-  const rawName = (pendingSignupMeta?.name || user.displayName || user.email?.split("@")[0] || "अधिकारी महोदय").trim().slice(0, 120);
+  const rawName = (pendingSignupMeta?.name || user.displayName || user.email?.split("@")[0] || "Officer").trim().slice(0, 120);
   const office = VALID_OFFICES.includes(pendingSignupMeta?.office) ? pendingSignupMeta.office : VALID_OFFICES[0];
   const desk = VALID_DESKS.includes(pendingSignupMeta?.desk) ? pendingSignupMeta.desk : VALID_DESKS[3];
-  const avatarChar = rawName.slice(0, 1) || "अ";
+  const avatarChar = rawName.slice(0, 1).toUpperCase() || "O";
   pendingSignupMeta = null;
 
   const newProfile = {
@@ -469,7 +705,7 @@ function rowHtml(a, all = false) {
     ${all ? `<td class="mono">${esc(a.caseNumber)}</td>` : ""}
     <td><span class="stage-pill ${stageClass(a)}">${esc(stageName(a))}</span></td>
     ${all ? `<td>${esc(a.received)}</td>` : ""}
-    <td><span class="days ${!isDone && a.age >= currentSettings.slaWarnDays ? "late" : ""}">${a.age} दिन</span></td>
+    <td><span class="days ${!isDone && a.age >= currentSettings.slaWarnDays ? "late" : ""}">${a.age} ${esc(t("daysSuffix"))}</span></td>
     <td>${statusPillHtml(a)}</td>
     <td class="arrow-cell" aria-hidden="true">›</td>
   </tr>`;
@@ -494,7 +730,7 @@ function renderNotifications() {
 
   const list = $("#notif-list");
   if (!urgentCases.length) {
-    list.innerHTML = `<div class="notif-empty">कोई तात्कालिक चेतावनी या अपूर्ण मामला शेष नहीं है।</div>`;
+    list.innerHTML = `<div class="notif-empty">${esc(t("notifEmpty"))}</div>`;
     return;
   }
 
@@ -503,9 +739,9 @@ function renderNotifications() {
     .map((a) => {
       const missingCount = DOC_FIELDS.filter(([k]) => !a.docs?.[k]).length;
       const tags = [];
-      if (a.age >= warnDays) tags.push(`समय-सीमा निकट (${a.age}/15 दिन)`);
-      else if (a.priority === "urgent") tags.push("उच्च प्राथमिकता");
-      if (missingCount > 0) tags.push(`${missingCount} दस्तावेज़ अपूर्ण`);
+      if (a.age >= warnDays) tags.push(t("notifNearSla", { age: a.age }));
+      else if (a.priority === "urgent") tags.push(t("notifHighPriority"));
+      if (missingCount > 0) tags.push(t("notifMissingDocs", { count: missingCount }));
       return `<button type="button" class="notif-item" data-notif-id="${esc(a.docId)}">
         <strong>${esc(a.name)} · <span class="mono">${esc(a.caseNumber)}</span></strong>
         <span>${esc(tags.join(" · "))}</span>
@@ -528,9 +764,9 @@ function renderDashboard() {
   $("#stat-pending").textContent = String(pending.length);
   $("#stat-urgent").textContent = String(urgentCount).padStart(2, "0");
   $("#stat-done").textContent = String(doneApps.length).padStart(2, "0");
-  $("#stat-done-breakdown").textContent = `${approvedCount} स्वीकृत · ${rejectedCount} अस्वीकृत`;
+  $("#stat-done-breakdown").textContent = t("statDoneBreakdown", { approved: approvedCount, rejected: rejectedCount });
   $("#stat-avg-days").textContent = avgDays;
-  $("#stage-total-tag").textContent = `कुल ${pending.length}`;
+  $("#stage-total-tag").textContent = t("stageTotalTag", { count: pending.length });
 
   const sortedPending = [...pending].sort((a, b) => {
     const aScore = (a.priority === "urgent" || a.age >= warnDays ? 100 : 0) + a.age;
@@ -540,7 +776,7 @@ function renderDashboard() {
 
   $("#priority-rows").innerHTML =
     sortedPending.slice(0, 5).map((a) => rowHtml(a)).join("") ||
-    `<tr><td colspan="5" class="empty-state-cell">फिलहाल आपके खाते में कोई आवेदन लंबित नहीं है।<div class="empty-state-actions" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button type="button" class="primary-button" id="empty-new-btn">＋ नया आवेदन दर्ज करें</button><button type="button" class="secondary-button" id="empty-seed-btn">8 नमूना मामले लोड करें</button></div></td></tr>`;
+    `<tr><td colspan="5" class="empty-state-cell">${esc(t("emptyPendingMsg"))}<div class="empty-state-actions" style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button type="button" class="primary-button" id="empty-new-btn">${esc(t("emptyNewBtn"))}</button><button type="button" class="secondary-button" id="empty-seed-btn">${esc(t("emptySeedBtn"))}</button></div></td></tr>`;
 
   $("#empty-new-btn")?.addEventListener("click", openModal);
   $("#empty-seed-btn")?.addEventListener("click", seedSampleApplications);
@@ -548,8 +784,8 @@ function renderDashboard() {
   const counts = [0, 1, 2, 3].map((n) => pending.filter((a) => a.stage === n).length);
   const total = Math.max(pending.length, 1);
   $("#stage-breakdown").innerHTML = STAGES.map(
-    (s, i) => `<div>
-      <div class="stage-line-head"><span>${s}</span><strong>${counts[i]}</strong></div>
+    (_, i) => `<div>
+      <div class="stage-line-head"><span>${esc(stageDisplayName(i))}</span><strong>${counts[i]}</strong></div>
       <div class="track"><div class="fill ${["c3", "c1", "c2", "c4"][i]}" style="width:${(counts[i] / total) * 100}%"></div></div>
     </div>`
   ).join("");
@@ -564,13 +800,13 @@ function renderDashboard() {
         (a) => `<div class="activity-item">
           <i class="activity-dot" aria-hidden="true"></i>
           <div>
-            <strong>${esc(a.name)} · ${esc(a.lastEventLabel)}</strong>
+            <strong>${esc(a.name)} · ${esc(eventDisplayLabel(a.lastEventLabel))}</strong>
             <p>${esc(a.lastEventDesc)} <span class="mono">${esc(a.caseNumber)}</span></p>
           </div>
           <time>${esc(a.lastEventTime)}</time>
         </div>`
       )
-      .join("") || `<div class="notif-empty">कोई हालिया गतिविधि दर्ज नहीं है।</div>`;
+      .join("") || `<div class="notif-empty">${esc(t("recentEmpty"))}</div>`;
 }
 
 function getFilteredApps() {
@@ -608,7 +844,7 @@ function renderAll() {
   const filtered = getFilteredApps();
   $("#all-rows").innerHTML =
     filtered.map((a) => rowHtml(a, true)).join("") ||
-    `<tr><td colspan="7" class="empty-state-cell">इस खोज या फ़िल्टर के लिए कोई आवेदन नहीं मिला।<div class="empty-state-actions"><button type="button" class="secondary-button" id="clear-filters-btn">फ़िल्टर साफ़ करें</button></div></td></tr>`;
+    `<tr><td colspan="7" class="empty-state-cell">${esc(t("emptyFilteredMsg"))}<div class="empty-state-actions"><button type="button" class="secondary-button" id="clear-filters-btn">${esc(t("clearFiltersBtn"))}</button></div></td></tr>`;
 
   $("#clear-filters-btn")?.addEventListener("click", () => {
     $("#search-input").value = "";
@@ -626,7 +862,10 @@ function renderReports() {
   const pending = apps.filter((a) => a.status === "pending");
   const disposalRate = total ? Math.round((doneApps.length / total) * 100) : 0;
 
-  const returnedCount = apps.filter((a) => String(a.lastEventLabel || "").includes("वापस")).length;
+  const returnedCount = apps.filter((a) => {
+    const lbl = String(a.lastEventLabel || "");
+    return lbl.includes("Returned") || lbl.includes("वापस");
+  }).length;
   const finalStagePending = pending.filter((a) => a.stage === 3).length;
   const withinSlaDone = doneApps.filter((a) => Number(a.age) <= 15).length;
   const slaRate = doneApps.length ? Math.round((withinSlaDone / doneApps.length) * 100) : 100;
@@ -634,25 +873,25 @@ function renderReports() {
   const atRiskPending = pending.filter((a) => Number(a.age) >= warnDays).length;
 
   $("#report-disposal-rate").textContent = String(disposalRate);
-  $("#report-disposal-detail").textContent = `${doneApps.length} / ${total} आवेदन निस्तारित`;
+  $("#report-disposal-detail").textContent = t("reportDisposalDetail", { done: doneApps.length, total });
   $("#report-returned").textContent = String(returnedCount);
   $("#report-final").textContent = String(finalStagePending);
   $("#report-sla-rate").textContent = String(slaRate);
 
   $("#metric-sla").textContent = `${slaRate}%`;
-  $("#metric-missing-docs").textContent = `${missingDocsPending} मामले`;
-  $("#metric-at-risk").textContent = `${atRiskPending} मामले`;
+  $("#metric-missing-docs").textContent = `${missingDocsPending} ${t("casesSuffix")}`;
+  $("#metric-at-risk").textContent = `${atRiskPending} ${t("casesSuffix")}`;
   $("#metric-reason-rate").textContent = "100%";
 
   const maxCount = Math.max(total, 1);
   const stageRows = [
-    ...STAGES.map((label, idx) => ({
-      label,
+    ...STAGES.map((_, idx) => ({
+      label: stageDisplayName(idx),
       count: pending.filter((a) => a.stage === idx).length,
       cls: ["c3", "c1", "c2", "c4"][idx]
     })),
     {
-      label: "निस्तारित (स्वीकृत / अस्वीकृत)",
+      label: t("reportDisposedLabel"),
       count: doneApps.length,
       cls: "c1"
     }
@@ -661,7 +900,7 @@ function renderReports() {
   $("#report-stage-list").innerHTML = stageRows
     .map(
       (r) => `<div>
-        <div class="stage-line-head"><span>${r.label}</span><strong>${r.count}</strong></div>
+        <div class="stage-line-head"><span>${esc(r.label)}</span><strong>${r.count}</strong></div>
         <div class="track"><div class="fill ${r.cls}" style="width:${(r.count / maxCount) * 100}%"></div></div>
       </div>`
     )
@@ -676,7 +915,7 @@ function renderProfileStats() {
   const rejected = doneApps.filter((a) => a.status === "rejected").length;
   const urgent = pending.filter((a) => a.priority === "urgent" || a.age >= currentSettings.slaWarnDays).length;
 
-  $("#pop-workload").textContent = `${pending.length} लंबित · ${doneApps.length} निस्तारित`;
+  $("#pop-workload").textContent = t("workloadSummary", { pending: pending.length, done: doneApps.length });
   $("#prof-stat-total").textContent = String(total);
   $("#prof-stat-pending").textContent = String(pending.length);
   $("#prof-stat-urgent").textContent = String(urgent);
@@ -692,41 +931,49 @@ function render() {
 }
 
 function buildAIAnalysis(a) {
-  const missing = DOC_FIELDS.filter(([k]) => !a.docs?.[k]).map(([, label]) => label);
+  const missing = DOC_FIELDS.filter(([k]) => !a.docs?.[k]).map(([k]) => docDisplayName(k));
   const notes = [];
   const incomeLimit = currentSettings.incomeThreshold;
   const warnDays = currentSettings.slaWarnDays;
 
   if (missing.length) {
-    notes.push(`अधूरे दस्तावेज़: ${missing.join(", ")}। आगे बढ़ाने से पहले शेष दस्तावेज़ मँगवाएँ।`);
+    notes.push(t("aiMissingDocs", { list: missing.join(", ") }));
   } else {
-    notes.push("प्रारंभिक दस्तावेज़ सूची पूर्ण है। मूल प्रतियों व सरकारी अभिलेख से मिलान करें।");
+    notes.push(t("aiCompleteDocs"));
   }
 
   if (Number(a.income) > incomeLimit) {
     notes.push(
-      `घोषित वार्षिक आय ₹${Number(a.income).toLocaleString("en-IN")} (₹${incomeLimit.toLocaleString("en-IN")} की समीक्षा सीमा से अधिक) है। पात्रता मानदंड और सेवा नियम की जाँच करें।`
+      t("aiIncomeHigh", {
+        income: Number(a.income).toLocaleString("en-IN"),
+        limit: incomeLimit.toLocaleString("en-IN")
+      })
     );
   }
 
   const reportLower = (a.report || "").toLowerCase();
-  if (
+  const hasDiscrepancy =
+    reportLower.includes("discrepancy") ||
+    reportLower.includes("mismatch") ||
+    reportLower.includes("clarification") ||
+    reportLower.includes("differ") ||
     reportLower.includes("अंतर") ||
     reportLower.includes("विसंगति") ||
-    reportLower.includes("स्पष्टीकरण")
-  ) {
-    notes.push("क्षेत्रीय सत्यापन टिप्पणी में आय या विवरण में अंतर दर्ज है। आवेदक से स्पष्टीकरण लें।");
+    reportLower.includes("स्पष्टीकरण");
+
+  if (hasDiscrepancy) {
+    notes.push(t("aiDiscrepancy"));
   }
 
   if (a.status === "pending" && Number(a.age) >= warnDays) {
-    notes.push(`आवेदन १५ दिनों की अधिसूचित समय-सीमा के बेहद करीब (${a.age} दिन) है। प्राथमिकता से कार्रवाई करें।`);
+    notes.push(t("aiNearSla", { age: a.age }));
   }
 
-  let suggestedRemark = "सभी दस्तावेज़ एवं क्षेत्रीय रिपोर्ट संगत पाए गए।";
+  let suggestedRemark = t("aiSuggestConsistent");
   if (missing.length) {
-    suggestedRemark = `अधूरे दस्तावेज़ (${missing.join(", ")}) प्रस्तुत करने हेतु वापस।`;
-  } else if (reportLower.includes("अंतर") || reportLower.includes("विसंगति")) {
-    suggestedRemark = "वेतन पर्ची एवं घोषित वार्षिक आय के अंतर पर स्पष्टीकरण आवश्यक।";
+    suggestedRemark = t("aiSuggestMissing", { list: missing.join(", ") });
+  } else if (hasDiscrepancy) {
+    suggestedRemark = t("aiSuggestDiscrepancy");
   }
 
   return { notes, suggestedRemark };
@@ -736,8 +983,8 @@ function runAI(a) {
   const { notes, suggestedRemark } = buildAIAnalysis(a);
   $("#ai-result").innerHTML =
     `<ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` +
-    `<p><strong>सुझावित टिप्पणी:</strong> "${esc(suggestedRemark)}"</p>` +
-    `<p><strong>सूचना:</strong> यह नियम-आधारित डेमो सहायता है; अंतिम निर्णय अधिकारी द्वारा ही लिया जाए।</p>`;
+    `<p><strong>${esc(t("aiSuggestedRemarkLabel"))}</strong> "${esc(suggestedRemark)}"</p>` +
+    `<p><strong>${esc(t("aiDemoNoteLabel"))}</strong> ${esc(t("aiDemoNoteText"))}</p>`;
 }
 
 async function fetchCaseHistory(docId) {
@@ -797,7 +1044,7 @@ async function openCase(docId, resetSubStates = true, reloadHistory = true) {
   $("#case-drawer").classList.remove("hidden");
 
   if (reloadHistory) {
-    selectedHistory = [{ label: a.lastEventLabel || "आवेदन प्राप्त", desc: a.lastEventDesc || "", timeLabel: a.lastEventTime || "" }];
+    selectedHistory = [{ label: a.lastEventLabel || "Application Received", desc: a.lastEventDesc || "", timeLabel: a.lastEventTime || "" }];
     renderDrawerContent(a);
     try {
       const loaded = await fetchCaseHistory(docId);
@@ -819,20 +1066,21 @@ function renderDrawerContent(a) {
     (_, i) => `<div class="step ${a.stage > i || done ? "done" : a.stage === i ? "active" : ""}"></div>`
   ).join("");
   const labels = STAGES.map(
-    (s, i) => `<span class="${a.stage === i && !done ? "current" : ""}">${s}</span>`
+    (_, i) => `<span class="${a.stage === i && !done ? "current" : ""}">${esc(stageDisplayName(i))}</span>`
   ).join("");
 
-  const docsHtml = DOC_FIELDS.map(([key, label]) => {
+  const docsHtml = DOC_FIELDS.map(([key, canonicalLabel]) => {
     const ok = !!a.docs?.[key];
+    const displayLabel = docDisplayName(key);
     return `<div class="doc-row">
-      <span>${esc(label)}</span>
+      <span>${esc(displayLabel)}</span>
       <div class="doc-status-wrap">
-        <strong class="${ok ? "doc-ok" : "doc-missing"}">${ok ? "✓ उपलब्ध" : "! अपूर्ण"}</strong>
+        <strong class="${ok ? "doc-ok" : "doc-missing"}">${esc(ok ? t("docAvailable") : t("docMissing"))}</strong>
         ${
           !done
-            ? `<button type="button" class="doc-toggle-btn" data-doc-key="${esc(key)}" data-doc-label="${esc(label)}">${
-                ok ? "अपूर्ण करें" : "सत्यापित करें"
-              }</button>`
+            ? `<button type="button" class="doc-toggle-btn" data-doc-key="${esc(key)}" data-doc-label="${esc(canonicalLabel)}">${esc(
+                ok ? t("docMarkMissing") : t("docVerify")
+              )}</button>`
             : ""
         }
       </div>
@@ -841,49 +1089,49 @@ function renderDrawerContent(a) {
 
   const reportBlock = editingReport
     ? `<div class="report-edit-box">
-        <textarea id="report-textarea" maxlength="1000" placeholder="पटवारी / क्षेत्रीय सत्यापन टिप्पणी लिखें...">${esc(a.report || "")}</textarea>
+        <textarea id="report-textarea" maxlength="1000" placeholder="${esc(t("reportPlaceholder"))}">${esc(a.report || "")}</textarea>
         <div class="report-edit-actions">
-          <button type="button" class="secondary-button" id="cancel-report-btn">रद्द करें</button>
-          <button type="button" class="primary-button" id="save-report-btn">टिप्पणी सहेजें</button>
+          <button type="button" class="secondary-button" id="cancel-report-btn">${esc(t("cancelBtn"))}</button>
+          <button type="button" class="primary-button" id="save-report-btn">${esc(t("saveRemarksBtn"))}</button>
         </div>
       </div>`
-    : `<div class="ai-card"><p>${esc(a.report || "कोई क्षेत्रीय टिप्पणी उपलब्ध नहीं है।")}</p></div>`;
+    : `<div class="ai-card"><p>${esc(a.report || t("noRemarksText"))}</p></div>`;
 
   let decisionAreaHtml = "";
   if (done) {
-    const statusText = a.status === "approved" ? "स्वीकृत" : "अस्वीकृत";
+    const statusText = a.status === "approved" ? t("statusApproved") : t("statusRejected");
     decisionAreaHtml = `<div class="action-area">
       <div class="action-buttons" style="justify-content:space-between;align-items:center">
         <span class="status-pill ${a.status}">${esc(statusText)}</span>
-        <button type="button" class="note-btn" id="print-case">⎙ प्रिंट करें</button>
+        <button type="button" class="note-btn" id="print-case">${esc(t("printBtn"))}</button>
       </div>
-      <p class="ai-disclaimer">यह आवेदन अंतिम निर्णय के साथ निस्तारित किया जा चुका है।</p>
+      <p class="ai-disclaimer">${esc(t("disposedDisclaimer"))}</p>
     </div>`;
   } else {
     const decisionConfig = {
       return: {
-        title: "सुधार के लिए वापस भेजने का कारण लिखें",
-        chips: ["दस्तावेज़ अपूर्ण", "आय प्रमाण स्पष्ट नहीं", "पते का सत्यापन अपूर्ण"],
+        title: t("decisionReturnTitle"),
+        chips: t("decisionReturnChips"),
         btnClass: "return",
-        btnLabel: "वापस भेजना दर्ज करें"
+        btnLabel: t("decisionReturnBtn")
       },
       approve: {
-        title: "स्वीकृति टिप्पणी / निरीक्षण दर्ज करें",
-        chips: ["सभी दस्तावेज़ व रिपोर्ट सही पाए गए", "पात्रता मानदंड पूर्ण"],
+        title: t("decisionApproveTitle"),
+        chips: t("decisionApproveChips"),
         btnClass: "approve",
-        btnLabel: "आवेदन स्वीकृत करें"
+        btnLabel: t("decisionApproveBtn")
       },
       reject: {
-        title: "अस्वीकृति का स्पष्ट कारण लिखें",
-        chips: ["अधूरे दस्तावेज़", "घोषित आय व प्रमाण में विसंगति", "पात्रता मानदंड से बाहर"],
+        title: t("decisionRejectTitle"),
+        chips: t("decisionRejectChips"),
         btnClass: "reject",
-        btnLabel: "आवेदन अस्वीकृत करें"
+        btnLabel: t("decisionRejectBtn")
       },
       note: {
-        title: "आवेदन पर अधिकारी टिप्पणी जोड़ें",
-        chips: ["दस्तावेज़ सत्यापन जारी", "आवेदक से संपर्क किया गया"],
+        title: t("decisionNoteTitle"),
+        chips: t("decisionNoteChips"),
         btnClass: "advance",
-        btnLabel: "टिप्पणी सहेजें"
+        btnLabel: t("decisionNoteBtn")
       }
     };
 
@@ -896,30 +1144,30 @@ function renderDrawerContent(a) {
               .map((chip) => `<button type="button" class="reason-chip" data-chip="${esc(chip)}">${esc(chip)}</button>`)
               .join("")}
           </div>
-          <textarea id="decision-reason-input" class="decision-textarea" maxlength="450" placeholder="कारण या टिप्पणी लिखें (आवश्यक)..."></textarea>
+          <textarea id="decision-reason-input" class="decision-textarea" maxlength="450" placeholder="${esc(t("decisionPlaceholder"))}"></textarea>
           <div class="report-edit-actions">
-            <button type="button" class="secondary-button" id="cancel-decision-btn">रद्द करें</button>
+            <button type="button" class="secondary-button" id="cancel-decision-btn">${esc(t("cancelBtn"))}</button>
             <button type="button" class="${activeCfg.btnClass}" id="confirm-decision-btn">${esc(activeCfg.btnLabel)}</button>
           </div>
         </div>`
       : "";
 
     decisionAreaHtml = `<div class="action-area">
-      <h3>अगली कार्रवाई</h3>
+      <h3>${esc(t("nextActionTitle"))}</h3>
       <div class="action-buttons">
         ${
           a.stage < 3
-            ? `<button type="button" class="advance" id="advance-case">${
-                a.stage === 2 ? "अंतिम निर्णय के लिए भेजें" : "अगले चरण में भेजें"
-              } →</button>`
+            ? `<button type="button" class="advance" id="advance-case">${esc(
+                a.stage === 2 ? t("sendFinalBtn") : t("advanceBtn")
+              )} →</button>`
             : ""
         }
-        <button type="button" class="return" id="return-case">↶ सुधार के लिए वापस</button>
-        <button type="button" class="note-btn" id="add-note-case">✎ टिप्पणी जोड़ें</button>
+        <button type="button" class="return" id="return-case">${esc(t("returnBtn"))}</button>
+        <button type="button" class="note-btn" id="add-note-case">${esc(t("addNoteBtn"))}</button>
         ${
           a.stage === 3
-            ? `<button type="button" class="approve" id="approve-case">✓ स्वीकृत करें</button>
-               <button type="button" class="reject" id="reject-case">× अस्वीकृत करें</button>`
+            ? `<button type="button" class="approve" id="approve-case">${esc(t("approveBtn"))}</button>
+               <button type="button" class="reject" id="reject-case">${esc(t("rejectBtn"))}</button>`
             : ""
         }
       </div>
@@ -930,49 +1178,49 @@ function renderDrawerContent(a) {
   $("#drawer-content").innerHTML = `
     <div class="case-section">
       <div class="detail-grid">
-        <div class="detail-item"><span>गाँव / क्षेत्र</span><strong>${esc(a.village)}</strong></div>
-        <div class="detail-item"><span>आवेदन प्राप्ति दिनांक</span><strong>${esc(a.received)}</strong></div>
-        <div class="detail-item"><span>घोषित वार्षिक आय</span><strong class="tabular">₹ ${Number(a.income).toLocaleString("en-IN")}</strong></div>
-        <div class="detail-item"><span>लंबित अवधि</span><strong class="tabular">${a.age} दिन</strong></div>
+        <div class="detail-item"><span>${esc(t("detailVillage"))}</span><strong>${esc(a.village)}</strong></div>
+        <div class="detail-item"><span>${esc(t("detailReceived"))}</span><strong>${esc(a.received)}</strong></div>
+        <div class="detail-item"><span>${esc(t("detailIncome"))}</span><strong class="tabular">₹ ${Number(a.income).toLocaleString("en-IN")}</strong></div>
+        <div class="detail-item"><span>${esc(t("detailPending"))}</span><strong class="tabular">${a.age} ${esc(t("daysSuffix"))}</strong></div>
       </div>
     </div>
 
     <div class="case-section">
-      <h3>कार्यप्रवाह की स्थिति</h3>
+      <h3>${esc(t("workflowProgress"))}</h3>
       <div class="stepper">${steps}</div>
       <div class="step-labels">${labels}</div>
     </div>
 
     <div class="case-section">
-      <h3>दस्तावेज़ जाँच</h3>
+      <h3>${esc(t("documentChecklist"))}</h3>
       ${docsHtml}
     </div>
 
     <div class="case-section">
       <div class="case-section-head">
-        <h3>क्षेत्रीय सत्यापन टिप्पणी</h3>
-        ${!done && !editingReport ? `<button type="button" class="inline-edit-btn" id="edit-report-btn">संपादित करें</button>` : ""}
+        <h3>${esc(t("fieldRemarksTitle"))}</h3>
+        ${!done && !editingReport ? `<button type="button" class="inline-edit-btn" id="edit-report-btn">${esc(t("editBtn"))}</button>` : ""}
       </div>
       ${reportBlock}
     </div>
 
     <div class="case-section">
-      <h3>✦ AI सहायक</h3>
+      <h3>${esc(t("aiTitle"))}</h3>
       <div class="ai-card">
-        <div class="ai-title">✦ प्रारंभिक जाँच सुझाव</div>
-        <div id="ai-result"><p>आवेदन में उपलब्ध जानकारी के आधार पर जाँच सुझाव प्राप्त करें। AI सुझाव अंतिम निर्णय नहीं है।</p></div>
-        <button type="button" class="ai-button" id="run-ai">✦ AI जाँच चलाएँ</button>
-        <div class="ai-disclaimer">AI केवल सहायक है। मूल दस्तावेज़ और आधिकारिक अभिलेख अधिकारी स्वयं जाँचें।</div>
+        <div class="ai-title">${esc(t("aiCardTitle"))}</div>
+        <div id="ai-result"><p>${esc(t("aiIntro"))}</p></div>
+        <button type="button" class="ai-button" id="run-ai">${esc(t("aiRunBtn"))}</button>
+        <div class="ai-disclaimer">${esc(t("aiDisclaimer"))}</div>
       </div>
     </div>
 
     <div class="case-section">
-      <h3>कार्रवाई का इतिहास</h3>
+      <h3>${esc(t("actionHistoryTitle"))}</h3>
       <div class="history">
         ${selectedHistory
           .map(
             (h) => `<div class="history-item">
-              <strong>${esc(h.label)}</strong>
+              <strong>${esc(eventDisplayLabel(h.label))}</strong>
               <p>${esc(h.desc)}</p>
               <time>${esc(h.timeLabel)}</time>
             </div>`
@@ -992,16 +1240,17 @@ function renderDrawerContent(a) {
   document.querySelectorAll(".doc-toggle-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const key = btn.dataset.docKey;
-      const label = btn.dataset.docLabel;
+      const canonicalLabel = btn.dataset.docLabel;
+      const displayLabel = docDisplayName(key);
       const nextOk = !a.docs?.[key];
       const nextDocs = { ...a.docs, [key]: nextOk };
       await mutateApplication(
         a,
         { docs: nextDocs },
-        "दस्तावेज़ स्थिति अद्यतन",
-        `${label} को "${nextOk ? "उपलब्ध" : "अपूर्ण"}" चिह्नित किया गया।`
+        "Document Status Updated",
+        `${canonicalLabel} marked as "${nextOk ? "Available" : "Missing"}".`
       );
-      toast(nextOk ? `${label} सत्यापित किया गया।` : `${label} को अपूर्ण चिह्नित किया गया।`);
+      toast(t(nextOk ? "toastDocVerified" : "toastDocMissing", { label: displayLabel }));
       openCase(a.docId, true, true);
     });
   });
@@ -1020,12 +1269,12 @@ function renderDrawerContent(a) {
   $("#save-report-btn")?.addEventListener("click", async () => {
     const val = $("#report-textarea").value.trim().slice(0, 1000);
     if (!val) {
-      toast("कृपया सत्यापन टिप्पणी दर्ज करें।");
+      toast(t("toastRemarksRequired"));
       return;
     }
     editingReport = false;
-    await mutateApplication(a, { report: val }, "क्षेत्रीय टिप्पणी अद्यतन", val);
-    toast("सत्यापन टिप्पणी सहेजी गई।");
+    await mutateApplication(a, { report: val }, "Field Remarks Updated", val);
+    toast(t("toastRemarksSaved"));
     openCase(a.docId, true, true);
   });
 
@@ -1035,10 +1284,10 @@ function renderDrawerContent(a) {
     await mutateApplication(
       a,
       { stage: nextStage, priority: nextPriority },
-      "अगले चरण में अग्रेषित",
-      `${STAGES[a.stage]} पूर्ण कर ${STAGES[nextStage]} डेस्क पर भेजा गया।`
+      "Forwarded to Next Stage",
+      `Completed ${STAGES[a.stage]} and forwarded to ${STAGES[nextStage]} desk.`
     );
-    toast("आवेदन अगले चरण में भेजा गया।");
+    toast(t("toastForwarded"));
     openCase(a.docId, true, true);
   });
 
@@ -1086,7 +1335,7 @@ function renderDrawerContent(a) {
   $("#confirm-decision-btn")?.addEventListener("click", async () => {
     const reason = $("#decision-reason-input")?.value.trim();
     if (!reason) {
-      toast("कारण या टिप्पणी दर्ज करना आवश्यक है।");
+      toast(t("toastReasonRequired"));
       $("#decision-reason-input")?.focus();
       return;
     }
@@ -1096,17 +1345,17 @@ function renderDrawerContent(a) {
 
     if (type === "return") {
       const nextStage = a.stage > 0 ? a.stage - 1 : 0;
-      await mutateApplication(a, { stage: nextStage }, "सुधार के लिए वापस", reason);
-      toast("आवेदन सुधार के लिए वापस भेजा गया।");
+      await mutateApplication(a, { stage: nextStage }, "Returned for Correction", reason);
+      toast(t("toastReturned"));
     } else if (type === "approve") {
-      await mutateApplication(a, { status: "approved" }, "अधिकारी द्वारा स्वीकृत", reason);
-      toast("आवेदन स्वीकृत दर्ज किया गया।");
+      await mutateApplication(a, { status: "approved" }, "Approved by Officer", reason);
+      toast(t("toastApproved"));
     } else if (type === "reject") {
-      await mutateApplication(a, { status: "rejected" }, "अधिकारी द्वारा अस्वीकृत", reason);
-      toast("आवेदन अस्वीकृत दर्ज किया गया।");
+      await mutateApplication(a, { status: "rejected" }, "Rejected by Officer", reason);
+      toast(t("toastRejected"));
     } else if (type === "note") {
-      await mutateApplication(a, {}, "अधिकारी टिप्पणी", reason);
-      toast("टिप्पणी इतिहास में जोड़ी गई।");
+      await mutateApplication(a, {}, "Officer Note", reason);
+      toast(t("toastNoteAdded"));
     }
     openCase(a.docId, true, true);
   });
@@ -1152,7 +1401,7 @@ async function seedSampleApplications() {
   );
 
   if (!toInsert.length) {
-    toast("सभी नमूना मामले पहले से आपके खाते में मौजूद हैं।");
+    toast(t("toastSampleExists"));
     return;
   }
 
@@ -1162,8 +1411,8 @@ async function seedSampleApplications() {
   toInsert.forEach((s) => {
     const appRef = doc(collection(db, "applications"));
     const histRef = doc(collection(db, "applications", appRef.id, "history"));
-    const eventLabel = "आवेदन प्राप्त";
-    const eventDesc = "नमूना मामला प्रारंभिक समीक्षा के लिए जोड़ा गया।";
+    const eventLabel = "Application Received";
+    const eventDesc = "Sample case added for initial review.";
 
     batch.set(appRef, {
       caseNumber: s.caseNumber,
@@ -1197,7 +1446,7 @@ async function seedSampleApplications() {
 
   try {
     await batch.commit();
-    toast(`${toInsert.length} नमूना आवेदन क्लाउड डेटाबेस में जोड़े गए।`);
+    toast(t("toastSampleAdded", { count: toInsert.length }));
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, "applications", auth);
   }
@@ -1205,14 +1454,14 @@ async function seedSampleApplications() {
 
 function exportApplicationsCsv(rows, filenamePrefix) {
   const headers = [
-    "आवेदन संख्या",
-    "आवेदक",
-    "गाँव / क्षेत्र",
-    "वार्षिक आय (₹)",
-    "वर्तमान स्थिति / चरण",
-    "प्राप्ति दिनांक",
-    "लंबित दिन",
-    "प्राथमिकता"
+    t("csvAppId"),
+    t("csvApplicant"),
+    t("csvVillage"),
+    t("csvIncome"),
+    t("csvStatus"),
+    t("csvReceived"),
+    t("csvPendingDays"),
+    t("csvPriority")
   ];
   const csvRows = [
     headers,
@@ -1224,7 +1473,7 @@ function exportApplicationsCsv(rows, filenamePrefix) {
       stageName(a),
       a.received,
       a.age,
-      a.status !== "pending" ? stageName(a) : a.priority === "urgent" ? "तत्काल" : "सामान्य"
+      a.status !== "pending" ? stageName(a) : a.priority === "urgent" ? t("priorityUrgent") : t("priorityNormal")
     ])
   ];
 
@@ -1243,7 +1492,7 @@ function exportApplicationsCsv(rows, filenamePrefix) {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
-  toast("CSV फ़ाइल डाउनलोड की गई।");
+  toast(t("toastCsvDownloaded"));
 }
 
 function closeAllPopovers() {
@@ -1259,14 +1508,17 @@ function closeAllPopovers() {
 
 async function updateOffice(officeName) {
   if (!currentUser || !currentProfile || !VALID_OFFICES.includes(officeName)) return;
-  applyProfileToUI({ ...currentProfile, office: officeName });
+  const normalized = normalizeProfileFields({ ...currentProfile, office: officeName });
+  applyProfileToUI(normalized);
   const path = `users/${currentUser.uid}`;
   try {
     await updateDoc(doc(db, "users", currentUser.uid), {
-      office: officeName,
+      office: normalized.office,
+      desk: normalized.desk,
+      avatarChar: normalized.avatarChar,
       updatedAt: serverTimestamp()
     });
-    toast(`कार्यालय बदला गया: ${officeName}`);
+    toast(t("toastOfficeSwitched", { office: officeDisplayName(officeName) }));
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path, auth);
   }
@@ -1274,15 +1526,17 @@ async function updateOffice(officeName) {
 
 async function updateDesk(deskName, avatarChar) {
   if (!currentUser || !currentProfile || !VALID_DESKS.includes(deskName)) return;
-  applyProfileToUI({ ...currentProfile, desk: deskName, avatarChar });
+  const normalized = normalizeProfileFields({ ...currentProfile, desk: deskName, avatarChar });
+  applyProfileToUI(normalized);
   const path = `users/${currentUser.uid}`;
   try {
     await updateDoc(doc(db, "users", currentUser.uid), {
-      desk: deskName,
-      avatarChar,
+      office: normalized.office,
+      desk: normalized.desk,
+      avatarChar: normalized.avatarChar,
       updatedAt: serverTimestamp()
     });
-    toast(`सक्रिय डेस्क: ${deskName}`);
+    toast(t("toastDeskSwitched", { desk: deskDisplayName(deskName) }));
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path, auth);
   }
@@ -1336,7 +1590,7 @@ $("#signup-form").addEventListener("submit", async (e) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
     await sendEmailVerification(cred.user);
-    toast("खाता बनाया गया। कृपया ईमेल सत्यापित करें।");
+    toast(t("toastAccountCreated"));
   } catch (error) {
     pendingSignupMeta = null;
     showAuthFeedback("error", translateAuthError(error));
@@ -1345,18 +1599,96 @@ $("#signup-form").addEventListener("submit", async (e) => {
   }
 });
 
-$("#forgot-password-btn").addEventListener("click", async () => {
-  const email = $("#login-form input[name='email']").value.trim();
+$("#forgot-password-btn").addEventListener("click", () => {
+  openForgotPasswordPage({ updateUrl: true });
+});
+
+$("#forgot-back-btn").addEventListener("click", () => {
+  openAuthScreen({ updateUrl: true });
+});
+
+$("#forgot-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showForgotFeedback(null, "");
+  const email = $("#forgot-email-input").value.trim();
   if (!email) {
-    showAuthFeedback("error", "पासवर्ड रीसेट लिंक भेजने के लिए कृपया ऊपर अपना ईमेल पता लिखें।");
+    showForgotFeedback("error", t("forgotEmailRequired"));
     return;
   }
+
+  const btn = $("#forgot-submit-btn");
+  btn.disabled = true;
+  btn.textContent = t("forgotSending");
+  clearTimeout(forgotCooldownTimer);
+
   try {
-    await sendPasswordResetEmail(auth, email);
-    showAuthFeedback("success", `${email} पर पासवर्ड रीसेट लिंक भेज दिया गया है।`);
+    await sendPasswordResetSafely(email);
+    showForgotFeedback("success", t("forgotSentMsg", { email }));
+    btn.textContent = t("forgotCooldown");
+    forgotCooldownTimer = setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = t("forgotSubmit");
+    }, 5000);
   } catch (error) {
-    showAuthFeedback("error", translateAuthError(error));
+    showForgotFeedback("error", translateAuthError(error));
+    btn.disabled = false;
+    btn.textContent = t("forgotSubmit");
   }
+});
+
+$("#reset-password-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showResetFeedback(null, "");
+  if (!activeResetOobCode) {
+    showResetFeedback("error", t("resetInvalidSession"));
+    return;
+  }
+
+  const newPassword = $("#reset-new-password").value;
+  const confirmPassword = $("#reset-confirm-password").value;
+  if (newPassword.length < 6) {
+    showResetFeedback("error", t("errWeakPass"));
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    showResetFeedback("error", t("resetMismatch"));
+    return;
+  }
+
+  const btn = $("#reset-submit-btn");
+  btn.disabled = true;
+  btn.textContent = t("resetSaving");
+  try {
+    await confirmPasswordReset(auth, activeResetOobCode, newPassword);
+    activeResetOobCode = null;
+    $("#reset-password-form").reset();
+    $("#reset-password-form").classList.add("hidden");
+    $("#reset-title").textContent = t("resetTitleUpdated");
+    $("#reset-subtitle").textContent = t("resetSubtitleUpdated");
+    showResetFeedback("success", t("resetSuccessMsg"));
+    $("#reset-done-actions").classList.remove("hidden");
+  } catch (error) {
+    showResetFeedback("error", translateAuthError(error));
+    if (error?.code === "auth/expired-action-code" || error?.code === "auth/invalid-action-code") {
+      $("#reset-password-form").classList.add("hidden");
+      $("#reset-expired-actions").classList.remove("hidden");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("resetSubmit");
+  }
+});
+
+$("#reset-request-new-btn").addEventListener("click", () => {
+  openForgotPasswordPage({ updateUrl: true });
+});
+
+$("#reset-expired-back-btn").addEventListener("click", () => {
+  openAuthScreen({ updateUrl: true });
+});
+
+$("#reset-to-login-btn").addEventListener("click", () => {
+  openAuthScreen({ updateUrl: true });
 });
 
 $("#check-verify-btn").addEventListener("click", async () => {
@@ -1365,12 +1697,16 @@ $("#check-verify-btn").addEventListener("click", async () => {
   await auth.currentUser.reload();
   if (auth.currentUser.emailVerified) {
     const profile = await ensureUserProfile(auth.currentUser);
+    currentSettings = loadSettings(auth.currentUser.uid);
+    applyLanguageUI(currentSettings.language);
     applyProfileToUI(profile);
+    applySettingsToUI();
+    openView(currentSettings.defaultView);
     setScreenState("app");
     subscribeApplications(auth.currentUser.uid);
-    toast("ईमेल सत्यापित! जनसेवा में स्वागत है।");
+    toast(t("verifyWelcomeToast"));
   } else {
-    $("#verify-error").textContent = "ईमेल अभी सत्यापित नहीं हुआ है। कृपया इनबॉक्स या स्पैम फ़ोल्डर में सत्यापन लिंक पर क्लिक करें।";
+    $("#verify-error").textContent = t("verifyNotYet");
     $("#verify-error").classList.remove("hidden");
   }
 });
@@ -1379,7 +1715,7 @@ $("#resend-verify-btn").addEventListener("click", async () => {
   if (!auth.currentUser) return;
   try {
     await sendEmailVerification(auth.currentUser);
-    toast("सत्यापन ईमेल दोबारा भेज दिया गया।");
+    toast(t("verifyResentToast"));
   } catch (error) {
     $("#verify-error").textContent = translateAuthError(error);
     $("#verify-error").classList.remove("hidden");
@@ -1392,7 +1728,7 @@ async function performLogout() {
   closeAllPopovers();
   closeCase();
   await signOut(auth);
-  toast("आप सफलतापूर्वक लॉग आउट हो गए हैं।");
+  toast(t("toastLoggedOut"));
 }
 
 $("#logout-btn").addEventListener("click", performLogout);
@@ -1496,10 +1832,19 @@ $("#settings-open-profile-btn").addEventListener("click", () => openView("profil
 $("#settings-seed-btn").addEventListener("click", seedSampleApplications);
 $("#settings-export-btn").addEventListener("click", () => exportApplicationsCsv(apps, "janseva-all"));
 
+$("#set-language")?.addEventListener("change", (e) => {
+  const nextLang = VALID_LANGUAGES.includes(e.target.value) ? e.target.value : "en";
+  saveSettings(currentUser?.uid, { ...currentSettings, language: nextLang });
+  applyLanguageUI(nextLang);
+  toast(t("toastLangChanged"));
+});
+
 $("#settings-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const d = new FormData(e.target);
+  const langRaw = String(d.get("language") || currentSettings.language || "en");
   const next = {
+    language: VALID_LANGUAGES.includes(langRaw) ? langRaw : "en",
     defaultView: String(d.get("defaultView") || "dashboard"),
     slaWarnDays: Number(d.get("slaWarnDays") || 13),
     incomeThreshold: Math.max(50000, Number(d.get("incomeThreshold") || 250000)),
@@ -1509,16 +1854,18 @@ $("#settings-form").addEventListener("submit", (e) => {
     showNotifBadge: !!d.get("showNotifBadge")
   };
   saveSettings(currentUser?.uid, next);
+  applyLanguageUI(next.language);
   applySettingsToUI();
   render();
-  toast("सेटिंग्स सहेजी गईं।");
+  toast(t("toastSettingsSaved"));
 });
 
 $("#reset-settings-btn").addEventListener("click", () => {
   saveSettings(currentUser?.uid, { ...DEFAULT_SETTINGS });
+  applyLanguageUI(DEFAULT_SETTINGS.language);
   applySettingsToUI();
   render();
-  toast("सेटिंग्स डिफ़ॉल्ट स्थिति पर रीसेट की गईं।");
+  toast(t("toastSettingsReset"));
 });
 
 $("#profile-view-apps-btn").addEventListener("click", () => openView("applications"));
@@ -1527,7 +1874,7 @@ $("#profile-reset-pass-btn").addEventListener("click", async () => {
   if (!currentUser?.email) return;
   try {
     await sendPasswordResetEmail(auth, currentUser.email);
-    toast(`${currentUser.email} पर पासवर्ड रीसेट लिंक भेजा गया।`);
+    toast(t("toastResetSent", { email: currentUser.email }));
   } catch (error) {
     toast(translateAuthError(error));
   }
@@ -1539,11 +1886,11 @@ $("#profile-form").addEventListener("submit", async (e) => {
   const d = new FormData(e.target);
   const name = String(d.get("name") || "").trim().slice(0, 120);
   if (!name) {
-    toast("कृपया अपना पूरा नाम दर्ज करें।");
+    toast(t("toastNameRequired"));
     return;
   }
   const rawAvatar = String(d.get("avatarChar") || "").trim().slice(0, 2);
-  const avatarChar = rawAvatar || name.slice(0, 1) || "अ";
+  const avatarChar = rawAvatar || name.slice(0, 1).toUpperCase() || "O";
   const office = String(d.get("office") || currentProfile.office);
   const desk = String(d.get("desk") || currentProfile.desk);
 
@@ -1562,7 +1909,7 @@ $("#profile-form").addEventListener("submit", async (e) => {
       await updateProfile(currentUser, { displayName: name });
     }
     applyProfileToUI({ ...currentProfile, name, avatarChar, office, desk });
-    toast("अधिकारी प्रोफ़ाइल सफलतापूर्वक सहेजी गई।");
+    toast(t("toastProfileSaved"));
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path, auth);
   } finally {
@@ -1632,11 +1979,11 @@ $("#new-app-form").onsubmit = async (e) => {
   const d = new FormData(e.target);
   const caseNumber = String(d.get("id") || "").trim().slice(0, 40);
   if (!/^[A-Za-z0-9\-_]{3,40}$/.test(caseNumber)) {
-    toast("आवेदन संख्या में केवल अंग्रेज़ी अक्षर, अंक, '-' या '_' उपयोग करें (3-40 अक्षर)।");
+    toast(t("toastInvalidCaseId"));
     return;
   }
   if (apps.some((a) => String(a.caseNumber).toLowerCase() === caseNumber.toLowerCase())) {
-    toast("यह आवेदन संख्या पहले से मौजूद है।");
+    toast(t("toastDuplicateCaseId"));
     return;
   }
 
@@ -1652,18 +1999,18 @@ $("#new-app-form").onsubmit = async (e) => {
   };
   const report = (
     String(d.get("report") || "").trim() ||
-    "नया आवेदन दर्ज। प्रारंभिक दस्तावेज़ जाँच एवं क्षेत्रीय सत्यापन अपेक्षित।"
+    "New application registered. Initial document verification and field inquiry pending."
   ).slice(0, 1000);
 
-  const received = new Date().toLocaleDateString("hi-IN", {
+  const received = new Date().toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "long",
     year: "numeric"
   }).slice(0, 60);
 
   const stamp = nowStamp().slice(0, 60);
-  const eventLabel = "आवेदन प्राप्त";
-  const eventDesc = "अधिकारी पोर्टल पर नया आवेदन दर्ज किया गया।";
+  const eventLabel = "Application Received";
+  const eventDesc = "New application registered on the officer portal.";
 
   const btn = $("#save-app-btn");
   btn.disabled = true;
@@ -1705,7 +2052,7 @@ $("#new-app-form").onsubmit = async (e) => {
     await batch.commit();
     closeModal();
     openView("applications");
-    toast("नया आवेदन सुरक्षित रूप से सहेजा गया।");
+    toast(t("toastAppSaved"));
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, "applications", auth);
   } finally {
@@ -1713,17 +2060,29 @@ $("#new-app-form").onsubmit = async (e) => {
   }
 };
 
-// Initialize date and subscribe to Firebase Auth state
-(function init() {
-  const now = new Date();
-  $("#today").textContent = now.toLocaleDateString("hi-IN", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric"
+// Initialize language, date, and subscribe to Firebase Auth state
+(async function init() {
+  const initialLang = getInitialLanguage();
+  currentSettings.language = initialLang;
+  setActiveLanguage(initialLang);
+  applyStaticTranslations();
+  refreshDateUI();
+  const langSelect = $("#set-language");
+  if (langSelect) langSelect.value = initialLang;
+
+  window.addEventListener("popstate", () => {
+    if (currentUser && currentUser.emailVerified) return;
+    if (window.location.pathname === "/forgot-password" || window.location.hash === "#forgot-password") {
+      openForgotPasswordPage({ updateUrl: false });
+    } else if (!getAuthActionParams().oobCode) {
+      openAuthScreen({ updateUrl: false });
+    }
   });
-  const weekday = now.toLocaleDateString("hi-IN", { weekday: "long" });
-  $("#greeting-eyebrow").textContent = `${weekday} · कार्यालयीन कामकाज`;
+
+  const handledAction = await handleAuthActionParams();
+  if (handledAction) {
+    return;
+  }
 
   onAuthStateChanged(auth, async (user) => {
     if (appsUnsubscribe) {
@@ -1731,12 +2090,21 @@ $("#new-app-form").onsubmit = async (e) => {
       appsUnsubscribe = null;
     }
 
+    const { mode, oobCode } = getAuthActionParams();
+    if (mode === "resetPassword" && oobCode) {
+      return;
+    }
+
     currentUser = user;
     if (!user) {
       currentProfile = null;
       apps = [];
       closeCase();
-      setScreenState("auth");
+      if (window.location.pathname === "/forgot-password" || window.location.hash === "#forgot-password") {
+        openForgotPasswordPage({ updateUrl: false });
+      } else {
+        setScreenState("auth");
+      }
       return;
     }
 
@@ -1750,15 +2118,19 @@ $("#new-app-form").onsubmit = async (e) => {
     try {
       const profile = await ensureUserProfile(user);
       currentSettings = loadSettings(user.uid);
+      applyLanguageUI(currentSettings.language);
       applyProfileToUI(profile);
       applySettingsToUI();
       openView(currentSettings.defaultView);
+      if (window.location.pathname === "/forgot-password" || window.location.pathname === "/reset-password") {
+        window.history.replaceState({}, "", "/");
+      }
       setScreenState("app");
       subscribeApplications(user.uid);
     } catch (error) {
       console.error(error);
       setScreenState("auth");
-      showAuthFeedback("error", "खाता प्रोफ़ाइल लोड करने में समस्या आई। कृपया पुनः प्रयास करें।");
+      showAuthFeedback("error", t("errProfileLoad"));
     }
   });
 })();

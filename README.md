@@ -1,96 +1,17 @@
-# जनसेवा — हिंदी आधारित सरकारी आवेदन प्रबंधन प्रणाली
+# JanSeva — Officer Workflow Management Portal
 
-महाराष्ट्र में आय प्रमाण पत्र के आवेदन की प्रक्रिया के लिए बनाया गया एक responsive prototype। इंटरफ़ेस हिंदी में है और इसे पटवारी/लेखपाल, राजस्व निरीक्षक, नायब तहसीलदार तथा तहसील कार्यालय के कर्मचारियों को ध्यान में रखकर बनाया गया है।
+A responsive officer workflow portal for reviewing, verifying, and disposing income certificate applications across Tehsil office desks (Intake Clerk, Field Officer / Patwari, Revenue Inspector, and Naib Tehsildar).
 
-> **केवल डेमो:** यह महाराष्ट्र सरकार का आधिकारिक पोर्टल नहीं है। यह Aaple Sarkar, आधार, भूमि अभिलेख या किसी सरकारी डेटाबेस से जुड़ा नहीं है। सभी नमूना आवेदक और रिकॉर्ड काल्पनिक हैं। AI पैनल अभी नियम-आधारित डेमो है, किसी लाइव LLM सेवा से जुड़ा नहीं है।
+> **Demo Notice:** This is a prototype workflow application and is not an official government portal. Sample applicants and records are fictional. The AI Assistant panel provides deterministic rule-based review suggestions.
 
-## समस्या और प्रभावित लोग
+## Core Features
 
-आय प्रमाण पत्र जैसे राजस्व आवेदन कई चरणों से गुजरते हैं। कार्यालय कर्मचारियों को यह जानना होता है कि कौन-सा आवेदन किस डेस्क पर है, कौन-से दस्तावेज़ अधूरे हैं, किस मामले की समय-सीमा नज़दीक है, क्षेत्रीय रिपोर्ट में क्या लिखा है और पहले क्या कार्रवाई हुई। कागज़ी फाइलों तथा अलग-अलग स्थिति अपडेट के कारण फाइल आगे बढ़ने में देरी और जवाबदेही की समस्या होती है।
-
-मुख्य उपयोगकर्ता: आवेदन प्राप्ति/लिपिक कर्मचारी, पटवारी/लेखपाल, राजस्व निरीक्षक और निर्णय अधिकारी (नायब तहसीलदार)। UI हिंदी में है और मोबाइल स्क्रीन पर भी उपयोग योग्य है।
-
-## एप्लिकेशन क्या करता है
-
-- लंबित और समय-सीमा के निकट आवेदनों का डैशबोर्ड।
-- आवेदक, आवेदन संख्या, चरण और प्राथमिकता के आधार पर खोज व फ़िल्टर।
-- आवेदन विवरण, दस्तावेज़ चेकलिस्ट, क्षेत्रीय रिपोर्ट, चरण स्थिति और कार्रवाई इतिहास।
-- चार चरण:
-  1. **आवेदन प्राप्ति** — प्रारंभिक जाँच और दस्तावेज़ों की समीक्षा।
-  2. **पटवारी सत्यापन** — स्थानीय/क्षेत्रीय सत्यापन और रिपोर्ट।
-  3. **राजस्व निरीक्षक समीक्षा** — रिपोर्ट और प्रमाणों की पर्यवेक्षकीय जाँच।
-  4. **अंतिम निर्णय** — नायब तहसीलदार द्वारा निर्णय।
-- अगले चरण में भेजना, सुधार के लिए लौटाना, स्वीकृत करना या अस्वीकृत करना। वापसी/स्वीकृति/अस्वीकृति के लिए कारण लिखना आवश्यक है।
-- हर कार्रवाई का समय सहित इतिहास।
-- नया काल्पनिक डेमो आवेदन जोड़ना।
-- ब्राउज़र `localStorage` में बदलाव सहेजना।
-
-यह एक सरल प्रस्तावित डिजिटल कार्यप्रवाह है। हर तहसील में आंतरिक डेस्क क्रम एक जैसा हो, ऐसा दावा नहीं है। वास्तविक उपयोग से पहले वर्तमान शासन निर्णय, जिला निर्देश और Aaple Sarkar की अद्यतन चेकलिस्ट से प्रक्रिया की पुष्टि करें।
-
-## AI कहाँ मदद करता है और क्यों
-
-**AI जाँच चलाएँ** बटन नमूना रिकॉर्ड पर नियम-आधारित सुझाव देता है:
-- कौन-से दस्तावेज़ अनुपस्थित हैं;
-- रिपोर्ट में दर्ज विसंगति पर ध्यान देने की जरूरत;
-- १५ दिन की अधिसूचित समय-सीमा के करीब मामले;
-- मूल दस्तावेज़ और आधिकारिक स्रोत से मानवीय सत्यापन की याद दिलाना।
-
-वास्तविक प्रणाली में AI लंबे क्षेत्रीय रिपोर्ट का सार, दस्तावेज़ चेकलिस्ट, तटस्थ सुधार-पत्र और निर्णय टिप्पणी का प्रारूप तैयार कर सकता है। AI को पात्रता का अंतिम निर्णय नहीं करना चाहिए, प्रमाण गढ़ने नहीं चाहिए और संवेदनशील पहचान/समुदाय संबंधी विशेषताओं से अनुमान नहीं लगाना चाहिए। प्रत्येक सुझाव अधिकारी द्वारा जाँचा जाए; अंतिम निर्णय अधिकारी का ही हो।
-
-## प्रभाव कैसे मापेंगे
-
-पायलट से पहले ४–६ सप्ताह का आधार-आँकड़ा लें और फिर तुलना करें:
-- **समय-सीमा में निस्तारण:** अधिसूचित अवधि के भीतर निर्णय हुए पूर्ण आवेदनों का अनुपात।
-- **प्रत्येक चरण में औसत समय:** देरी कहाँ हो रही है, यह पता चलेगा।
-- **सुधार के लिए लौटाए गए आवेदन:** प्रारंभिक चेकलिस्ट बेहतर होने पर अनावश्यक वापसी कम होनी चाहिए।
-- **पुराने लंबित मामले:** समय-सीमा पार करने के जोखिम वाले आवेदनों की संख्या।
-- **निर्णय की पारदर्शिता:** कारण सहित दर्ज स्वीकृति/अस्वीकृति/वापसी का अनुपात; लक्ष्य १००%।
-- **कर्मचारी समय:** प्रति फाइल सक्रिय कार्य समय और आवेदक के दोबारा आने/फोन करने की संख्या।
-
-गति के साथ निर्णय की गुणवत्ता और अपीलों को भी मापें, ताकि कर्मचारी जल्दबाज़ी में गलत निर्णय देने के लिए प्रेरित न हों।
-
-## मुख्य तकनीकी निर्णय
-
-- **Vanilla HTML/CSS/JavaScript:** कोई build step या package install आवश्यक नहीं।
-- **Responsive UI:** छोटी स्क्रीन पर sidebar संक्षिप्त होता है और तालिकाएँ scroll होती हैं।
-- **LocalStorage:** बैकएंड के बिना end-to-end demo; वास्तविक व्यक्तिगत डेटा के लिए सुरक्षित नहीं।
-- **नियम-आधारित AI डेमो:** सुझाव स्पष्ट और दोहराने योग्य हैं; लाइव AI होने का झूठा दावा नहीं।
-- **कार्रवाई इतिहास:** हर workflow action का event रिकॉर्ड। उत्पादन में इसे server-side, append-only और tamper-evident बनाना होगा।
-- **काल्पनिक डेटा:** वास्तविक नागरिकों का कोई डेटा शामिल नहीं।
-
-## लोकल मशीन पर चलाएँ
-
-आवश्यकता: आधुनिक ब्राउज़र। Node.js या package install की जरूरत नहीं।
-
-```bash
-git clone <your-repository-url>
-cd lokseva-workflow
-python3 -m http.server 8000
-```
-
-ब्राउज़र में `http://localhost:8000` खोलें। चाहें तो `index.html` सीधे भी खोल सकते हैं; स्थानीय HTTP server बेहतर है।
-
-## डेमो कैसे जाँचें
-
-1. डैशबोर्ड पर प्राथमिकता वाले आवेदन देखें।
-2. किसी आवेदन पर क्लिक कर विवरण खोलें।
-3. AI जाँच चलाएँ और सुझाव पढ़ें।
-4. आवेदन को अगले चरणों में भेजें।
-5. अंतिम निर्णय चरण में स्वीकृत/अस्वीकृत/वापस करें और कारण लिखें।
-6. आवेदन फिर खोलकर कार्रवाई इतिहास देखें।
-7. नया काल्पनिक आवेदन दर्ज करें।
-
-## वास्तविक उपयोग से पहले आवश्यक सुधार
-
-प्रमाणित login और role-based access; server-side database; append-only audit log; encryption; सुरक्षित दस्तावेज़ भंडारण और malware scan; अद्यतन सरकारी चेकलिस्ट; डेटा retention नीति; मोबाइल पर offline capture और sync; सरकारी API एकीकरण; सुरक्षा समीक्षा; हिंदी भाषा और accessibility परीक्षण; तथा AI आउटपुट की अनिवार्य मानवीय समीक्षा।
-
-## शोध और संदर्भ
-
-- महाराष्ट्र Aaple Sarkar — Right to Public Services Act के अंतर्गत अधिसूचित सेवाएँ; आय प्रमाण पत्र के लिए १५ दिन की समय-सीमा, नामित अधिकारी नायब तहसीलदार, प्रथम अपीलीय अधिकारी तहसीलदार और द्वितीय अपीलीय अधिकारी उप-विभागीय अधिकारी: https://aaplesarkar.mahaonline.gov.in/en/CommonForm/CitizenServices_RTS
-- Aaple Sarkar — आय प्रमाण पत्र शुल्क, प्रक्रिया और दस्तावेज़ चेकलिस्ट: https://aaplesarkar.mahaonline.gov.in/pdf/Fees%2C%20Procedure%2C%20Checklist_Income%20Certificate.pdf
-- जिला सतारा, महाराष्ट्र सरकार — आय प्रमाण पत्र दस्तावेज़ और अधिकारी: https://www.satara.gov.in/en/service/income-certificate/
-- जिला चंद्रपुर, महाराष्ट्र सरकार — सेतु शाखा / आय प्रमाण पत्र डेस्क प्रक्रिया: https://chanda.nic.in/en/setu-branch/
-- महाराष्ट्र लोक सेवा अधिकार अधिनियम, २०१५: https://www.indiacode.nic.in/bitstream/123456789/19919/1/the_maharashtra_right_to_public_services_act%2C_2015-output.pdf
-
-**नोट:** सेवा की चेकलिस्ट और कार्यालय की आंतरिक प्रक्रिया बदल सकती है। वास्तविक उपयोग से पहले नवीनतम शासन निर्णय और जिला निर्देश देखें।
-"# janseva-hindi" 
+- **Officer Authentication & Cloud Sync:** Firebase Authentication (Google Sign-In and Email/Password) with per-officer Firestore persistence and role-scoped security rules.
+- **Dashboard & SLA Tracking:** Live pending counts, 15-day service timeline alerts, stage workload distribution, and recent activity feed.
+- **Search, Filter & Export:** Filter applications by stage, priority, and text search, and export filtered lists or reports to CSV.
+- **Four-Stage Workflow:**
+  1. **Application Intake** — Initial screening and document checklist verification.
+  2. **Field Verification** — Field officer / Patwari verification and remarks.
+  3. **Inspector Review** — Supervisory verification of remarks and evidence.
+  4. **Final Decision** — Approval, rejection, or return for correction with mandatory logged reasons.
+- **Audit History & AI Review Assistant:** Append-only per-case action history subcollection and rule-based preliminary check suggestions.

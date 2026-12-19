@@ -1,49 +1,49 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#123b35" />
-  <meta name="description" content="जनसेवा — आय प्रमाण पत्र एवं राजस्व आवेदन समीक्षा, सत्यापन और निस्तारण हेतु अधिकारी कार्यप्रणाली।" />
-  <meta property="og:title" content="जनसेवा | अधिकारी कार्यप्रणाली" />
-  <meta property="og:description" content="तहसील कार्यालय के अधिकारियों के लिए हिंदी आधारित आवेदन समीक्षा एवं कार्यप्रणाली पोर्टल।" />
-  <title>जनसेवा | अधिकारी कार्यप्रणाली</title>
+  <meta name="description" content="JanSeva — Officer workflow portal for income certificate and revenue application review, verification, and disposal." />
+  <meta property="og:title" content="JanSeva | Officer Workflow" />
+  <meta property="og:description" content="English and Hindi revenue application review and workflow management portal for Tehsil office officials." />
+  <title>JanSeva | Officer Workflow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./src/styles.css" />
+  <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
   <div class="auth-loading-screen" id="auth-loading-screen">
     <div class="auth-loading-card">
-      <div class="brand-mark">ज</div>
-      <p>जनसेवा पोर्टल लोड हो रहा है...</p>
+      <div class="brand-mark" data-i18n="brandMark">J</div>
+      <p data-i18n="loadingText">Loading JanSeva portal...</p>
     </div>
   </div>
 
-  <section class="auth-screen hidden" id="auth-screen" aria-label="अधिकारी लॉगिन एवं पंजीकरण">
+  <section class="auth-screen hidden" id="auth-screen" data-i18n-aria-label="authAriaLabel" aria-label="Officer Login and Registration">
     <div class="auth-shell">
       <div class="auth-info">
         <div class="auth-brand">
-          <div class="brand-mark">ज</div>
+          <div class="brand-mark" data-i18n="brandMark">J</div>
           <div>
-            <strong>जनसेवा</strong>
-            <span>अधिकारी कार्यप्रणाली</span>
+            <strong data-i18n="brandName">JanSeva</strong>
+            <span data-i18n="brandSub">Officer Workflow</span>
           </div>
         </div>
-        <h1>राजस्व विभाग अधिकारी पोर्टल में स्वागत है</h1>
-        <p>आय प्रमाण पत्र के आवेदनों की जाँच, पटवारी सत्यापन टिप्पणी, दस्तावेज़ मिलान और समय-सीमा के भीतर निस्तारण एक ही सुरक्षित कार्यक्षेत्र में करें।</p>
+        <h1 data-i18n="authHeroTitle">Welcome to the Revenue Department Officer Portal</h1>
+        <p data-i18n="authHeroDesc">Review income certificate applications, record field verification remarks, verify documents, and dispose cases within the service timeline in one secure workspace.</p>
         <div class="auth-points">
-          <div><span>01.</span> चार-चरणीय पारदर्शी कार्यप्रवाह और ऑडिट इतिहास</div>
-          <div><span>02.</span> १५-दिन सेवा समय-सीमा और प्राथमिकता चेतावनी</div>
-          <div><span>03.</span> अधिकारी खाते के साथ सुरक्षित क्लाउड सिंक</div>
+          <div><span>01.</span> <span data-i18n="authPoint1">Four-stage transparent workflow and audit history</span></div>
+          <div><span>02.</span> <span data-i18n="authPoint2">15-day service SLA tracking and priority alerts</span></div>
+          <div><span>03.</span> <span data-i18n="authPoint3">Secure cloud sync tied to your officer account</span></div>
         </div>
       </div>
 
       <div class="auth-card">
         <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab active" id="tab-login" data-auth-tab="login" role="tab" aria-selected="true">लॉगिन</button>
-          <button type="button" class="auth-tab" id="tab-signup" data-auth-tab="signup" role="tab" aria-selected="false">नया खाता बनाएँ</button>
+          <button type="button" class="auth-tab active" id="tab-login" data-auth-tab="login" data-i18n="tabLogin" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" class="auth-tab" id="tab-signup" data-auth-tab="signup" data-i18n="tabSignup" role="tab" aria-selected="false">Create Account</button>
         </div>
 
         <div class="auth-error hidden" id="auth-error" role="alert"></div>
@@ -56,67 +56,138 @@
             <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
           </svg>
-          <span>Google से साइन इन / साइन अप करें</span>
+          <span data-i18n="googleBtn">Continue with Google</span>
         </button>
 
-        <div class="auth-divider"><span>या ईमेल व पासवर्ड से</span></div>
+        <div class="auth-divider"><span data-i18n="authDivider">or with email &amp; password</span></div>
 
         <form id="login-form" class="auth-form">
-          <label>ईमेल पता
-            <input type="email" name="email" required autocomplete="email" placeholder="officer@example.gov.in" />
+          <label><span data-i18n="labelEmail">Email Address</span>
+            <input type="email" name="email" required autocomplete="email" data-i18n-placeholder="placeholderEmail" placeholder="officer@example.gov.in" />
           </label>
-          <label>पासवर्ड
-            <input type="password" name="password" required autocomplete="current-password" placeholder="अपना पासवर्ड दर्ज करें" />
+          <label><span data-i18n="labelPassword">Password</span>
+            <input type="password" name="password" required autocomplete="current-password" data-i18n-placeholder="placeholderPassword" placeholder="Enter your password" />
           </label>
           <div class="auth-form-row">
-            <button type="button" class="text-button" id="forgot-password-btn">पासवर्ड भूल गए?</button>
+            <button type="button" class="text-button" id="forgot-password-btn" data-i18n="forgotPasswordLink">Forgot password?</button>
           </div>
-          <button type="submit" class="primary-button auth-submit" id="login-submit-btn">पोर्टल में लॉगिन करें</button>
+          <button type="submit" class="primary-button auth-submit" id="login-submit-btn" data-i18n="loginSubmit">Sign In to Portal</button>
         </form>
 
         <form id="signup-form" class="auth-form hidden">
-          <label>अधिकारी का पूरा नाम
-            <input type="text" name="name" required maxlength="120" placeholder="उदा. राजेश शर्मा" />
+          <label><span data-i18n="labelOfficerName">Officer Full Name</span>
+            <input type="text" name="name" required maxlength="120" data-i18n-placeholder="placeholderOfficerName" placeholder="e.g. Rajesh Sharma" />
           </label>
           <div class="form-two">
-            <label>कार्यालय
+            <label><span data-i18n="labelOffice">Office</span>
               <select name="office" class="full-select">
-                <option value="तहसील कार्यालय, नमूना जिला">तहसील कार्यालय, नमूना जिला</option>
-                <option value="तहसील कार्यालय, सदर">तहसील कार्यालय, सदर</option>
-                <option value="तहसील कार्यालय, रामनगर">तहसील कार्यालय, रामनगर</option>
+                <option value="Tehsil Office, Sample District" data-i18n="officeSample">Tehsil Office, Sample District</option>
+                <option value="Tehsil Office, Sadar" data-i18n="officeSadar">Tehsil Office, Sadar</option>
+                <option value="Tehsil Office, Ramnagar" data-i18n="officeRamnagar">Tehsil Office, Ramnagar</option>
               </select>
             </label>
-            <label>कार्यकारी डेस्क
+            <label><span data-i18n="labelActiveDesk">Active Desk</span>
               <select name="desk" class="full-select">
-                <option value="प्रारंभिक लिपिक">प्रारंभिक लिपिक</option>
-                <option value="पटवारी / लेखपाल">पटवारी / लेखपाल</option>
-                <option value="राजस्व निरीक्षक">राजस्व निरीक्षक</option>
-                <option value="नायब तहसीलदार" selected>नायब तहसीलदार</option>
+                <option value="Intake Clerk" data-i18n="deskIntake">Intake Clerk</option>
+                <option value="Field Officer / Patwari" data-i18n="deskField">Field Officer / Patwari</option>
+                <option value="Revenue Inspector" data-i18n="deskInspector">Revenue Inspector</option>
+                <option value="Naib Tehsildar" data-i18n="deskNaib" selected>Naib Tehsildar</option>
               </select>
             </label>
           </div>
-          <label>ईमेल पता
-            <input type="email" name="email" required autocomplete="email" placeholder="officer@example.gov.in" />
+          <label><span data-i18n="labelEmail">Email Address</span>
+            <input type="email" name="email" required autocomplete="email" data-i18n-placeholder="placeholderEmail" placeholder="officer@example.gov.in" />
           </label>
-          <label>पासवर्ड (कम से कम 6 अक्षर)
-            <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="नया पासवर्ड बनाएँ" />
+          <label><span data-i18n="labelPasswordMin">Password (at least 6 characters)</span>
+            <input type="password" name="password" required minlength="6" autocomplete="new-password" data-i18n-placeholder="placeholderNewPassword" placeholder="Create a password" />
           </label>
-          <button type="submit" class="primary-button auth-submit" id="signup-submit-btn">अधिकारी खाता बनाएँ</button>
+          <button type="submit" class="primary-button auth-submit" id="signup-submit-btn" data-i18n="signupSubmit">Create Officer Account</button>
         </form>
       </div>
     </div>
   </section>
 
-  <section class="auth-screen hidden" id="verify-screen" aria-label="ईमेल सत्यापन">
+  <section class="auth-screen hidden" id="verify-screen" data-i18n-aria-label="verifyAriaLabel" aria-label="Email Verification">
     <div class="verify-card">
-      <div class="brand-mark">ज</div>
-      <h2>अपना ईमेल सत्यापित करें</h2>
-      <p>खाते की सुरक्षा के लिए <strong id="verify-email-text"></strong> पर सत्यापन लिंक भेजा गया है। कृपया अपने इनबॉक्स में लिंक पर क्लिक करें और फिर नीचे जाँचें।</p>
+      <div class="brand-mark" data-i18n="brandMark">J</div>
+      <h2 data-i18n="verifyTitle">Verify Your Email</h2>
+      <p><span data-i18n="verifyDescPrefix">For account security, a verification link has been sent to </span><strong id="verify-email-text"></strong><span data-i18n="verifyDescSuffix">. Please click the link in your inbox and check below.</span></p>
       <div class="auth-error hidden" id="verify-error" role="alert"></div>
       <div class="verify-actions">
-        <button type="button" class="primary-button" id="check-verify-btn">सत्यापन स्थिति जाँचें</button>
-        <button type="button" class="secondary-button" id="resend-verify-btn">लिंक दोबारा भेजें</button>
-        <button type="button" class="text-button" id="verify-logout-btn">दूसरे खाते से लॉगिन करें</button>
+        <button type="button" class="primary-button" id="check-verify-btn" data-i18n="verifyCheckBtn">Check Verification Status</button>
+        <button type="button" class="secondary-button" id="resend-verify-btn" data-i18n="verifyResendBtn">Resend Link</button>
+        <button type="button" class="text-button" id="verify-logout-btn" data-i18n="verifyLogoutBtn">Sign in with another account</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-screen hidden" id="forgot-screen" data-i18n-aria-label="forgotAriaLabel" aria-label="Forgot Password">
+    <div class="verify-card forgot-card">
+      <div class="auth-brand-row">
+        <div class="brand-mark" data-i18n="brandMark">J</div>
+        <div>
+          <strong data-i18n="brandName">JanSeva</strong>
+          <span data-i18n="forgotSub">Password Recovery</span>
+        </div>
+      </div>
+      <h2 data-i18n="forgotTitle">Forgot Password</h2>
+      <p data-i18n="forgotDesc">Enter the email address for your officer account and we will send a single-use password reset link.</p>
+      <div class="auth-error hidden" id="forgot-error" role="alert"></div>
+      <div class="auth-success hidden" id="forgot-success" role="status"></div>
+
+      <form id="forgot-form" class="auth-form full-width-form">
+        <label><span data-i18n="labelEmail">Email Address</span>
+          <input type="email" name="email" id="forgot-email-input" required autocomplete="email" data-i18n-placeholder="placeholderEmail" placeholder="officer@example.gov.in" />
+        </label>
+        <button type="submit" class="primary-button auth-submit" id="forgot-submit-btn" data-i18n="forgotSubmit">Send Password Reset Link</button>
+      </form>
+
+      <div class="forgot-tips">
+        <strong data-i18n="forgotTipsTitle">Reset link tips:</strong>
+        <ul>
+          <li><span data-i18n="forgotTip1Prefix">Wait a minute and use only the </span><strong data-i18n="forgotTip1Strong">latest email</strong><span data-i18n="forgotTip1Suffix"> — sending another link immediately expires earlier links.</span></li>
+          <li data-i18n="forgotTip2">If your email app pre-scans or opens links in an embedded preview, copy the link and open it directly in your browser.</li>
+          <li><span data-i18n="forgotTip3Prefix">If you registered with Google, return to Sign In and use </span><strong data-i18n="forgotTip3Strong">Continue with Google</strong><span data-i18n="forgotTip3Suffix">.</span></li>
+        </ul>
+      </div>
+
+      <div class="forgot-footer">
+        <button type="button" class="text-button" id="forgot-back-btn" data-i18n="forgotBack">← Back to Sign In</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="auth-screen hidden" id="reset-password-screen" data-i18n-aria-label="resetAriaLabel" aria-label="Set New Password">
+    <div class="verify-card forgot-card">
+      <div class="auth-brand-row">
+        <div class="brand-mark" data-i18n="brandMark">J</div>
+        <div>
+          <strong data-i18n="brandName">JanSeva</strong>
+          <span data-i18n="resetSub">Set New Password</span>
+        </div>
+      </div>
+      <h2 id="reset-title" data-i18n="resetTitleChoose">Choose a New Password</h2>
+      <p id="reset-subtitle" data-i18n="resetSubtitleVerifying">Verifying your reset link...</p>
+      <div class="auth-error hidden" id="reset-error" role="alert"></div>
+      <div class="auth-success hidden" id="reset-success" role="status"></div>
+
+      <form id="reset-password-form" class="auth-form full-width-form hidden">
+        <label><span data-i18n="resetLabelNew">New Password (at least 6 characters)</span>
+          <input type="password" name="newPassword" id="reset-new-password" required minlength="6" autocomplete="new-password" data-i18n-placeholder="resetPlaceholderNew" placeholder="Enter new password" />
+        </label>
+        <label><span data-i18n="resetLabelConfirm">Confirm New Password</span>
+          <input type="password" name="confirmPassword" id="reset-confirm-password" required minlength="6" autocomplete="new-password" data-i18n-placeholder="resetPlaceholderConfirm" placeholder="Re-enter new password" />
+        </label>
+        <button type="submit" class="primary-button auth-submit" id="reset-submit-btn" data-i18n="resetSubmit">Save New Password</button>
+      </form>
+
+      <div class="verify-actions hidden" id="reset-expired-actions">
+        <button type="button" class="primary-button" id="reset-request-new-btn" data-i18n="resetRequestNew">Request a New Reset Link</button>
+        <button type="button" class="secondary-button" id="reset-expired-back-btn" data-i18n="resetBackToLogin">Back to Sign In</button>
+      </div>
+
+      <div class="forgot-footer hidden" id="reset-done-actions">
+        <button type="button" class="primary-button" id="reset-to-login-btn" data-i18n="resetContinueLogin">Continue to Sign In</button>
       </div>
     </div>
   </section>
@@ -124,63 +195,63 @@
   <div class="app-shell hidden" id="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">ज</div>
+        <div class="brand-mark" data-i18n="brandMark">J</div>
         <div>
-          <strong>जनसेवा</strong>
-          <span>अधिकारी कार्यप्रणाली</span>
+          <strong data-i18n="brandName">JanSeva</strong>
+          <span data-i18n="brandSub">Officer Workflow</span>
         </div>
       </div>
 
       <div class="office-dropdown-wrap">
         <button type="button" class="office-switch" id="office-switch-btn" aria-expanded="false" aria-haspopup="listbox">
-          <span class="tiny-label">कार्यालय</span>
-          <strong id="current-office-label">तहसील कार्यालय, नमूना जिला</strong>
+          <span class="tiny-label" data-i18n="labelOffice">Office</span>
+          <strong id="current-office-label">Tehsil Office, Sample District</strong>
           <span class="switch-arrow" aria-hidden="true">⌄</span>
         </button>
-        <div class="office-menu hidden" id="office-menu" role="listbox" aria-label="कार्यालय चुनें">
-          <button type="button" class="office-option active" data-office="तहसील कार्यालय, नमूना जिला">तहसील कार्यालय, नमूना जिला</button>
-          <button type="button" class="office-option" data-office="तहसील कार्यालय, सदर">तहसील कार्यालय, सदर</button>
-          <button type="button" class="office-option" data-office="तहसील कार्यालय, रामनगर">तहसील कार्यालय, रामनगर</button>
+        <div class="office-menu hidden" id="office-menu" role="listbox" data-i18n-aria-label="selectOfficeAria" aria-label="Select Office">
+          <button type="button" class="office-option active" data-office="Tehsil Office, Sample District" data-i18n="officeSample">Tehsil Office, Sample District</button>
+          <button type="button" class="office-option" data-office="Tehsil Office, Sadar" data-i18n="officeSadar">Tehsil Office, Sadar</button>
+          <button type="button" class="office-option" data-office="Tehsil Office, Ramnagar" data-i18n="officeRamnagar">Tehsil Office, Ramnagar</button>
         </div>
       </div>
 
-      <nav aria-label="मुख्य नेविगेशन">
-        <button type="button" class="nav-item active" data-view="dashboard" title="डैशबोर्ड (कुंजी 1)"><span>▦</span> <span class="nav-label">डैशबोर्ड</span> <kbd>01</kbd></button>
-        <button type="button" class="nav-item" data-view="applications" title="सभी आवेदन (कुंजी 2)"><span>▤</span> <span class="nav-label">सभी आवेदन</span> <kbd>02</kbd></button>
-        <button type="button" class="nav-item" data-view="reports" title="रिपोर्ट (कुंजी 3)"><span>◷</span> <span class="nav-label">रिपोर्ट</span> <kbd>03</kbd></button>
-        <button type="button" class="nav-item" data-view="profile" title="प्रोफ़ाइल (कुंजी 4)"><span>◉</span> <span class="nav-label">प्रोफ़ाइल</span> <kbd>04</kbd></button>
-        <button type="button" class="nav-item" data-view="settings" title="सेटिंग्स (कुंजी 5)"><span>⚙</span> <span class="nav-label">सेटिंग्स</span> <kbd>05</kbd></button>
+      <nav data-i18n-aria-label="primaryNavAria" aria-label="Primary Navigation">
+        <button type="button" class="nav-item active" data-view="dashboard" data-i18n-title="navDashboardTitle" title="Dashboard (Key 1)"><span>▦</span> <span class="nav-label" data-i18n="navDashboard">Dashboard</span> <kbd>01</kbd></button>
+        <button type="button" class="nav-item" data-view="applications" data-i18n-title="navApplicationsTitle" title="All Applications (Key 2)"><span>▤</span> <span class="nav-label" data-i18n="navApplications">Applications</span> <kbd>02</kbd></button>
+        <button type="button" class="nav-item" data-view="reports" data-i18n-title="navReportsTitle" title="Reports (Key 3)"><span>◷</span> <span class="nav-label" data-i18n="navReports">Reports</span> <kbd>03</kbd></button>
+        <button type="button" class="nav-item" data-view="profile" data-i18n-title="navProfileTitle" title="Profile (Key 4)"><span>◉</span> <span class="nav-label" data-i18n="navProfile">Profile</span> <kbd>04</kbd></button>
+        <button type="button" class="nav-item" data-view="settings" data-i18n-title="navSettingsTitle" title="Settings (Key 5)"><span>⚙</span> <span class="nav-label" data-i18n="navSettings">Settings</span> <kbd>05</kbd></button>
       </nav>
 
       <div class="sidebar-bottom">
         <div class="offline">
           <div>
-            <strong>क्लाउड डेटाबेस</strong>
-            <span>खाते से सुरक्षित सिंक</span>
+            <strong data-i18n="cloudDbTitle">Cloud Database</strong>
+            <span data-i18n="cloudDbSub">Synced to your account</span>
           </div>
-          <button type="button" class="reset-mini-btn" id="seed-sample-btn" title="8 नमूना आवेदन जोड़ें">नमूना लोड</button>
+          <button type="button" class="reset-mini-btn" id="seed-sample-btn" data-i18n="loadSampleBtn" data-i18n-title="loadSampleTitle" title="Load 8 sample applications">Load Sample</button>
         </div>
 
         <div class="user-menu-wrap">
           <button type="button" class="user-mini" id="user-menu-btn" aria-expanded="false">
-            <div class="avatar" id="officer-avatar">अ</div>
+            <div class="avatar" id="officer-avatar">O</div>
             <div>
-              <strong id="officer-name-label">अधिकारी</strong>
-              <span id="officer-role-label">नायब तहसीलदार</span>
+              <strong id="officer-name-label">Officer</strong>
+              <span id="officer-role-label">Naib Tehsildar</span>
             </div>
             <span class="dots" aria-hidden="true">•••</span>
           </button>
           <div class="user-menu hidden" id="user-menu">
             <div class="user-menu-email" id="officer-email-label"></div>
-            <div class="user-menu-title">कार्यकारी डेस्क बदलें</div>
-            <button type="button" class="role-option" data-role="प्रारंभिक लिपिक" data-avatar="लि">प्रारंभिक लिपिक</button>
-            <button type="button" class="role-option" data-role="पटवारी / लेखपाल" data-avatar="प">पटवारी / लेखपाल</button>
-            <button type="button" class="role-option" data-role="राजस्व निरीक्षक" data-avatar="रा">राजस्व निरीक्षक</button>
-            <button type="button" class="role-option active" data-role="नायब तहसीलदार" data-avatar="अ">नायब तहसीलदार</button>
+            <div class="user-menu-title" data-i18n="switchDeskTitle">Switch Active Desk</div>
+            <button type="button" class="role-option" data-role="Intake Clerk" data-avatar="IC" data-i18n="deskIntake">Intake Clerk</button>
+            <button type="button" class="role-option" data-role="Field Officer / Patwari" data-avatar="FO" data-i18n="deskField">Field Officer / Patwari</button>
+            <button type="button" class="role-option" data-role="Revenue Inspector" data-avatar="RI" data-i18n="deskInspector">Revenue Inspector</button>
+            <button type="button" class="role-option active" data-role="Naib Tehsildar" data-avatar="NT" data-i18n="deskNaib">Naib Tehsildar</button>
             <div class="user-menu-sep"></div>
-            <button type="button" class="role-option" id="menu-open-profile">प्रोफ़ाइल देखें व संपादित करें</button>
-            <button type="button" class="role-option" id="menu-open-settings">सेटिंग्स</button>
-            <button type="button" class="logout-option" id="logout-btn">लॉग आउट करें</button>
+            <button type="button" class="role-option" id="menu-open-profile" data-i18n="menuEditProfile">View &amp; Edit Profile</button>
+            <button type="button" class="role-option" id="menu-open-settings" data-i18n="menuSettings">Settings</button>
+            <button type="button" class="logout-option" id="logout-btn" data-i18n="signOutBtn">Sign Out</button>
           </div>
         </div>
       </div>
@@ -189,14 +260,14 @@
     <main class="main">
       <header class="topbar">
         <div class="crumb">
-          <span id="topbar-office">तहसील कार्यालय, नमूना जिला</span>
+          <span id="topbar-office">Tehsil Office, Sample District</span>
           <span class="crumb-sep">/</span>
-          <strong id="crumb-label">डैशबोर्ड</strong>
+          <strong id="crumb-label">Dashboard</strong>
         </div>
         <div class="top-actions">
           <span class="today" id="today"></span>
           <div class="notif-wrap">
-            <button type="button" class="icon-button" id="notif-btn" title="तात्कालिक सूचनाएँ" aria-label="सूचनाएँ" aria-expanded="false">
+            <button type="button" class="icon-button" id="notif-btn" data-i18n-title="notifTitle" data-i18n-aria-label="notifAria" title="Urgent Notifications" aria-label="Notifications" aria-expanded="false">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
@@ -205,33 +276,33 @@
             </button>
             <div class="notif-popover hidden" id="notif-popover">
               <div class="notif-head">
-                <strong>त्वरित ध्यान देने योग्य मामले</strong>
-                <span id="notif-sub">समय-सीमा / दस्तावेज़</span>
+                <strong data-i18n="notifHeadTitle">Needs Immediate Attention</strong>
+                <span id="notif-sub" data-i18n="notifHeadSub">SLA / Documents</span>
               </div>
               <div id="notif-list" class="notif-list"></div>
             </div>
           </div>
           <div class="profile-pop-wrap">
-            <button type="button" class="top-avatar-btn" id="top-avatar-btn" title="प्रोफ़ाइल मेनू" aria-label="अधिकारी प्रोफ़ाइल" aria-expanded="false">
-              <span class="top-avatar" id="top-avatar">अ</span>
+            <button type="button" class="top-avatar-btn" id="top-avatar-btn" data-i18n-title="profileMenuTitle" data-i18n-aria-label="crumbProfile" title="Profile Menu" aria-label="Officer Profile" aria-expanded="false">
+              <span class="top-avatar" id="top-avatar">O</span>
             </button>
-            <div class="profile-popover hidden" id="profile-popover" role="dialog" aria-label="अधिकारी प्रोफ़ाइल सारांश">
+            <div class="profile-popover hidden" id="profile-popover" role="dialog" data-i18n-aria-label="profilePopAria" aria-label="Officer Profile Summary">
               <div class="profile-pop-head">
-                <div class="avatar profile-pop-avatar" id="pop-avatar">अ</div>
+                <div class="avatar profile-pop-avatar" id="pop-avatar">O</div>
                 <div class="profile-pop-identity">
-                  <strong id="pop-name">अधिकारी</strong>
+                  <strong id="pop-name">Officer</strong>
                   <span id="pop-email"></span>
                 </div>
               </div>
               <div class="profile-pop-meta">
-                <div><span>कार्यालय</span><strong id="pop-office">तहसील कार्यालय, नमूना जिला</strong></div>
-                <div><span>कार्यकारी डेस्क</span><strong id="pop-desk">नायब तहसीलदार</strong></div>
-                <div><span>कार्यभार</span><strong id="pop-workload" class="tabular">0 लंबित · 0 निस्तारित</strong></div>
+                <div><span data-i18n="labelOffice">Office</span><strong id="pop-office">Tehsil Office, Sample District</strong></div>
+                <div><span data-i18n="labelActiveDesk">Active Desk</span><strong id="pop-desk">Naib Tehsildar</strong></div>
+                <div><span data-i18n="labelWorkload">Workload</span><strong id="pop-workload" class="tabular">0 pending · 0 disposed</strong></div>
               </div>
               <div class="profile-pop-actions">
-                <button type="button" class="primary-button" id="popup-open-profile">प्रोफ़ाइल स्क्रीन खोलें</button>
-                <button type="button" class="secondary-button" id="popup-open-settings">सेटिंग्स</button>
-                <button type="button" class="secondary-button profile-pop-logout" id="popup-logout-btn">लॉग आउट करें</button>
+                <button type="button" class="primary-button" id="popup-open-profile" data-i18n="openProfileScreen">Open Profile Screen</button>
+                <button type="button" class="secondary-button" id="popup-open-settings" data-i18n="menuSettings">Settings</button>
+                <button type="button" class="secondary-button profile-pop-logout" id="popup-logout-btn" data-i18n="signOutBtn">Sign Out</button>
               </div>
             </div>
           </div>
@@ -241,33 +312,33 @@
       <section id="dashboard-view" class="view">
         <div class="page-heading">
           <div>
-            <div class="eyebrow" id="greeting-eyebrow">कार्यालयीन कामकाज</div>
-            <h1>नमस्कार, <span id="greeting-role">अधिकारी महोदय</span></h1>
-            <p>लंबित आय प्रमाण पत्र आवेदनों की समीक्षा, दस्तावेज़ सत्यापन और आगे की आवश्यक कार्रवाई।</p>
+            <div class="eyebrow" id="greeting-eyebrow" data-i18n="greetingEyebrowDefault">Official Desk Workspace</div>
+            <h1><span data-i18n="welcomePrefix">Welcome, </span><span id="greeting-role">Officer</span></h1>
+            <p data-i18n="dashboardSubtitle">Review pending income certificate applications, verify documents, and process stage actions.</p>
           </div>
-          <button type="button" class="primary-button" id="new-app-btn">＋ नया आवेदन दर्ज करें</button>
+          <button type="button" class="primary-button" id="new-app-btn" data-i18n="newAppBtn">+ New Application</button>
         </div>
 
         <div class="stat-grid">
           <article class="stat-card">
-            <div class="stat-top"><span>कुल लंबित आवेदन</span><span class="stat-icon blue">▤</span></div>
+            <div class="stat-top"><span data-i18n="statPendingLabel">Total Pending</span><span class="stat-icon blue">▤</span></div>
             <strong id="stat-pending" class="tabular">0</strong>
-            <div class="stat-foot"><span class="muted">वर्तमान में कार्यवाही आवश्यक</span><span class="trend" id="stat-pending-foot">सक्रिय फाइलें</span></div>
+            <div class="stat-foot"><span class="muted" data-i18n="statPendingMuted">Currently awaiting action</span><span class="trend" id="stat-pending-foot" data-i18n="statPendingFoot">Active files</span></div>
           </article>
           <article class="stat-card">
-            <div class="stat-top"><span>तत्काल ध्यान दें</span><span class="stat-icon red">⚑</span></div>
+            <div class="stat-top"><span data-i18n="statUrgentLabel">Urgent Attention</span><span class="stat-icon red">⚑</span></div>
             <strong id="stat-urgent" class="tabular">00</strong>
-            <div class="stat-foot"><span class="muted">समय-सीमा निकट / उच्च प्राथमिकता</span><span class="red-text">प्राथमिकता</span></div>
+            <div class="stat-foot"><span class="muted" data-i18n="statUrgentMuted">Near SLA / high priority</span><span class="red-text" data-i18n="statUrgentFoot">Priority</span></div>
           </article>
           <article class="stat-card">
-            <div class="stat-top"><span>निस्तारित आवेदन</span><span class="stat-icon green">✓</span></div>
+            <div class="stat-top"><span data-i18n="statDoneLabel">Disposed Cases</span><span class="stat-icon green">✓</span></div>
             <strong id="stat-done" class="tabular">00</strong>
-            <div class="stat-foot"><span class="muted" id="stat-done-breakdown">0 स्वीकृत · 0 अस्वीकृत</span><span class="green-text">निर्णय दर्ज</span></div>
+            <div class="stat-foot"><span class="muted" id="stat-done-breakdown">0 approved · 0 rejected</span><span class="green-text" data-i18n="statDoneFoot">Decision recorded</span></div>
           </article>
           <article class="stat-card">
-            <div class="stat-top"><span>औसत लंबित अवधि</span><span class="stat-icon amber">◷</span></div>
-            <strong class="tabular"><span id="stat-avg-days">0.0</span> <small>दिन</small></strong>
-            <div class="stat-foot"><span class="muted">लंबित मामलों का औसत</span><span class="trend">15 दिन की समय-सीमा</span></div>
+            <div class="stat-top"><span data-i18n="statAvgLabel">Avg. Pending Age</span><span class="stat-icon amber">◷</span></div>
+            <strong class="tabular"><span id="stat-avg-days">0.0</span> <small data-i18n="daysSuffix">days</small></strong>
+            <div class="stat-foot"><span class="muted" data-i18n="statAvgMuted">Average across pending</span><span class="trend" data-i18n="statAvgFoot">15-day SLA limit</span></div>
           </article>
         </div>
 
@@ -275,19 +346,19 @@
           <section class="panel priority-panel">
             <div class="panel-heading">
               <div>
-                <h2>प्राथमिकता वाले आवेदन</h2>
-                <p>समय-सीमा और लंबित अवधि के अनुसार क्रमबद्ध</p>
+                <h2 data-i18n="priorityPanelTitle">Priority Applications</h2>
+                <p data-i18n="priorityPanelSub">Sorted by SLA urgency and pending duration</p>
               </div>
-              <button type="button" class="text-button" id="all-apps-link">सभी आवेदन देखें →</button>
+              <button type="button" class="text-button" id="all-apps-link" data-i18n="viewAllAppsLink">View all applications →</button>
             </div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>आवेदक / स्थान</th>
-                    <th>वर्तमान चरण</th>
-                    <th>लंबित</th>
-                    <th>प्राथमिकता</th>
+                    <th data-i18n="thApplicantArea">Applicant / Area</th>
+                    <th data-i18n="thCurrentStage">Current Stage</th>
+                    <th data-i18n="thPending">Pending</th>
+                    <th data-i18n="thPriority">Priority</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -299,17 +370,17 @@
           <section class="panel stage-panel">
             <div class="panel-heading">
               <div>
-                <h2>चरण के अनुसार आवेदन</h2>
-                <p>कार्यभार की वर्तमान स्थिति</p>
+                <h2 data-i18n="stagePanelTitle">Applications by Stage</h2>
+                <p data-i18n="stagePanelSub">Current desk workload distribution</p>
               </div>
-              <span class="subtle-tag tabular" id="stage-total-tag">कुल 0</span>
+              <span class="subtle-tag tabular" id="stage-total-tag">Total 0</span>
             </div>
             <div id="stage-breakdown" class="stage-breakdown"></div>
             <div class="note-box">
               <span>✦</span>
               <div>
-                <strong>सेवा समय-सीमा निर्देश</strong>
-                <p>आय प्रमाण पत्र की अधिसूचित समय-सीमा १५ दिन है। अधूरे दस्तावेज़ या वापसी का कारण स्पष्ट रूप से दर्ज करें।</p>
+                <strong data-i18n="slaBoxTitle">Service Timeline Guidelines</strong>
+                <p data-i18n="slaBoxText">The notified service timeline for income certificates is 15 days. Always record clear reasons for incomplete documents or returns.</p>
               </div>
             </div>
           </section>
@@ -318,8 +389,8 @@
         <section class="panel recent-panel">
           <div class="panel-heading">
             <div>
-              <h2>हाल की गतिविधियाँ</h2>
-              <p>आवेदनों पर दर्ज नवीनतम टिप्पणियाँ एवं कार्रवाइयाँ</p>
+              <h2 data-i18n="recentPanelTitle">Recent Activity</h2>
+              <p data-i18n="recentPanelSub">Latest officer remarks and workflow actions recorded</p>
             </div>
           </div>
           <div id="recent-activity" class="activity-list"></div>
@@ -329,52 +400,52 @@
       <section id="applications-view" class="view hidden">
         <div class="page-heading compact">
           <div>
-            <div class="eyebrow">आवेदन प्रबंधन</div>
-            <h1>सभी आवेदन</h1>
-            <p>आवेदन खोजें, दस्तावेज़ जाँचें और अगले चरण में भेजें।</p>
+            <div class="eyebrow" data-i18n="appsEyebrow">Application Management</div>
+            <h1 data-i18n="appsTitle">All Applications</h1>
+            <p data-i18n="appsSubtitle">Search applications, verify documents, and forward cases to the next desk.</p>
           </div>
           <div class="heading-actions">
-            <button type="button" class="secondary-button" id="export-csv-btn">↓ CSV डाउनलोड</button>
-            <button type="button" class="primary-button" id="new-app-btn-2">＋ नया आवेदन दर्ज करें</button>
+            <button type="button" class="secondary-button" id="export-csv-btn" data-i18n="exportCsvBtn">↓ Export CSV</button>
+            <button type="button" class="primary-button" id="new-app-btn-2" data-i18n="newAppBtn">+ New Application</button>
           </div>
         </div>
         <div class="panel">
           <div class="toolbar">
             <div class="searchbox">
               <span>⌕</span>
-              <input id="search-input" placeholder="आवेदन संख्या, आवेदक का नाम या गाँव खोजें..." />
+              <input id="search-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search by application ID, applicant name, or village..." />
             </div>
-            <select id="stage-filter" aria-label="चरण फ़िल्टर">
-              <option value="all">सभी चरण</option>
-              <option value="0">आवेदन प्राप्ति</option>
-              <option value="1">पटवारी सत्यापन</option>
-              <option value="2">राजस्व निरीक्षक समीक्षा</option>
-              <option value="3">अंतिम निर्णय</option>
-              <option value="done">निस्तारित (सभी)</option>
-              <option value="approved">स्वीकृत</option>
-              <option value="rejected">अस्वीकृत</option>
+            <select id="stage-filter" data-i18n-aria-label="filterStageAria" aria-label="Stage Filter">
+              <option value="all" data-i18n="filterAllStages">All Stages</option>
+              <option value="0" data-i18n="stage0">Application Intake</option>
+              <option value="1" data-i18n="stage1">Field Verification</option>
+              <option value="2" data-i18n="stage2">Inspector Review</option>
+              <option value="3" data-i18n="stage3">Final Decision</option>
+              <option value="done" data-i18n="filterDisposedAll">Disposed (All)</option>
+              <option value="approved" data-i18n="statusApproved">Approved</option>
+              <option value="rejected" data-i18n="statusRejected">Rejected</option>
             </select>
-            <select id="priority-filter" aria-label="प्राथमिकता फ़िल्टर">
-              <option value="all">सभी प्राथमिकता</option>
-              <option value="urgent">तत्काल</option>
-              <option value="normal">सामान्य</option>
+            <select id="priority-filter" data-i18n-aria-label="filterPriorityAria" aria-label="Priority Filter">
+              <option value="all" data-i18n="filterAllPriorities">All Priorities</option>
+              <option value="urgent" data-i18n="priorityUrgent">Urgent</option>
+              <option value="normal" data-i18n="priorityNormal">Normal</option>
             </select>
-            <select id="sort-filter" aria-label="क्रम">
-              <option value="age-desc">अवधि: अधिक से कम</option>
-              <option value="age-asc">अवधि: कम से अधिक</option>
-              <option value="income-desc">आय: अधिक से कम</option>
+            <select id="sort-filter" data-i18n-aria-label="filterSortAria" aria-label="Sort Order">
+              <option value="age-desc" data-i18n="sortAgeDesc">Pending: High to Low</option>
+              <option value="age-asc" data-i18n="sortAgeAsc">Pending: Low to High</option>
+              <option value="income-desc" data-i18n="sortIncomeDesc">Income: High to Low</option>
             </select>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>आवेदक</th>
-                  <th>आवेदन संख्या</th>
-                  <th>चरण</th>
-                  <th>प्राप्ति दिनांक</th>
-                  <th>लंबित</th>
-                  <th>स्थिति</th>
+                  <th data-i18n="thApplicant">Applicant</th>
+                  <th data-i18n="thAppId">Application ID</th>
+                  <th data-i18n="thStage">Stage</th>
+                  <th data-i18n="thReceivedDate">Received Date</th>
+                  <th data-i18n="thPending">Pending</th>
+                  <th data-i18n="thStatus">Status</th>
                   <th></th>
                 </tr>
               </thead>
@@ -387,49 +458,49 @@
       <section id="reports-view" class="view hidden">
         <div class="page-heading compact">
           <div>
-            <div class="eyebrow">कार्य विश्लेषण</div>
-            <h1>रिपोर्ट</h1>
-            <p>आवेदन निस्तारण गति, समय-सीमा अनुपालन और लंबित कार्यभार का लाइव विश्लेषण।</p>
+            <div class="eyebrow" data-i18n="reportsEyebrow">Operations Analytics</div>
+            <h1 data-i18n="reportsTitle">Reports</h1>
+            <p data-i18n="reportsSubtitle">Live analytics for disposal velocity, SLA compliance, and desk workload.</p>
           </div>
-          <button type="button" class="secondary-button" id="export-report-btn">↓ रिपोर्ट CSV डाउनलोड</button>
+          <button type="button" class="secondary-button" id="export-report-btn" data-i18n="exportReportCsvBtn">↓ Export Report CSV</button>
         </div>
 
         <div class="stat-grid report-stat-grid">
           <article class="stat-card">
-            <div class="stat-top"><span>निस्तारण दर</span><span class="stat-icon green">↗</span></div>
+            <div class="stat-top"><span data-i18n="reportDisposalRate">Disposal Rate</span><span class="stat-icon green">↗</span></div>
             <strong class="tabular"><span id="report-disposal-rate">0</span><small>%</small></strong>
-            <div class="stat-foot"><span class="muted" id="report-disposal-detail">0 / 0 आवेदन निस्तारित</span></div>
+            <div class="stat-foot"><span class="muted" id="report-disposal-detail">0 / 0 cases disposed</span></div>
           </article>
           <article class="stat-card">
-            <div class="stat-top"><span>वापस भेजे गए मामले</span><span class="stat-icon amber">↶</span></div>
+            <div class="stat-top"><span data-i18n="reportReturned">Returned Cases</span><span class="stat-icon amber">↶</span></div>
             <strong id="report-returned" class="tabular">0</strong>
-            <div class="stat-foot"><span class="muted">दस्तावेज़ / सुधार टिप्पणियाँ</span></div>
+            <div class="stat-foot"><span class="muted" data-i18n="reportReturnedSub">Document / correction remarks</span></div>
           </article>
           <article class="stat-card">
-            <div class="stat-top"><span>निर्णय हेतु लंबित</span><span class="stat-icon blue">◷</span></div>
+            <div class="stat-top"><span data-i18n="reportFinal">Awaiting Decision</span><span class="stat-icon blue">◷</span></div>
             <strong id="report-final" class="tabular">0</strong>
-            <div class="stat-foot"><span class="muted">नायब तहसीलदार स्तर</span></div>
+            <div class="stat-foot"><span class="muted" data-i18n="reportFinalSub">Naib Tehsildar desk</span></div>
           </article>
           <article class="stat-card">
-            <div class="stat-top"><span>१५-दिन समय-सीमा के भीतर</span><span class="stat-icon green">✓</span></div>
+            <div class="stat-top"><span data-i18n="reportSlaRate">Within 15-Day SLA</span><span class="stat-icon green">✓</span></div>
             <strong class="tabular"><span id="report-sla-rate">0</span><small>%</small></strong>
-            <div class="stat-foot"><span class="muted">अधिसूचित सेवा मानक</span></div>
+            <div class="stat-foot"><span class="muted" data-i18n="reportSlaSub">Notified service standard</span></div>
           </article>
         </div>
 
         <div class="content-grid report-grid">
           <div class="panel report-panel">
-            <h2>प्रभाव मापने के संकेतक</h2>
-            <p>आवेदन इतिहास और टाइमस्टैम्प के आधार पर वास्तविक-समय के संकेतक।</p>
-            <div class="metric-row"><span>१५ दिनों में निस्तारित आवेदनों का अनुपात</span><strong id="metric-sla" class="tabular">0%</strong></div>
-            <div class="metric-row"><span>अपूर्ण दस्तावेज़ वाले लंबित आवेदन</span><strong id="metric-missing-docs" class="tabular">0</strong></div>
-            <div class="metric-row"><span>१३+ दिन से लंबित (जोखिम वाले) मामले</span><strong id="metric-at-risk" class="tabular">0</strong></div>
-            <div class="metric-row"><span>निर्णय व वापसी में कारण दर्ज अनुपात</span><strong id="metric-reason-rate" class="tabular">100%</strong></div>
+            <h2 data-i18n="reportMetricsTitle">Impact &amp; Quality Indicators</h2>
+            <p data-i18n="reportMetricsSub">Real-time metrics derived from application history and timestamps.</p>
+            <div class="metric-row"><span data-i18n="metricSlaLabel">Share of cases disposed within 15 days</span><strong id="metric-sla" class="tabular">0%</strong></div>
+            <div class="metric-row"><span data-i18n="metricMissingDocsLabel">Pending applications with missing documents</span><strong id="metric-missing-docs" class="tabular">0 cases</strong></div>
+            <div class="metric-row"><span data-i18n="metricAtRiskLabel">At-risk pending cases (near SLA)</span><strong id="metric-at-risk" class="tabular">0 cases</strong></div>
+            <div class="metric-row"><span data-i18n="metricReasonRateLabel">Decisions &amp; returns with logged reasons</span><strong id="metric-reason-rate" class="tabular">100%</strong></div>
           </div>
 
           <div class="panel report-panel">
-            <h2>चरणवार कार्यभार विवरण</h2>
-            <p>प्रत्येक डेस्क पर वर्तमान आवेदन संख्या</p>
+            <h2 data-i18n="reportStageTitle">Stage-wise Workload Breakdown</h2>
+            <p data-i18n="reportStageSub">Current application count at each desk</p>
             <div id="report-stage-list" class="stage-breakdown"></div>
           </div>
         </div>
@@ -438,59 +509,59 @@
       <section id="profile-view" class="view hidden">
         <div class="page-heading compact">
           <div>
-            <div class="eyebrow">खाता एवं प्राथमिकताएँ</div>
-            <h1>अधिकारी प्रोफ़ाइल</h1>
-            <p>अपना नाम, कार्यालय, कार्यकारी डेस्क और खाता सुरक्षा विवरण प्रबंधित करें।</p>
+            <div class="eyebrow" data-i18n="profileEyebrow">Account &amp; Preferences</div>
+            <h1 data-i18n="profileTitle">Officer Profile</h1>
+            <p data-i18n="profileSubtitle">Manage your name, assigned office, active desk, and account security details.</p>
           </div>
-          <button type="button" class="secondary-button" id="profile-logout-btn">लॉग आउट करें</button>
+          <button type="button" class="secondary-button" id="profile-logout-btn" data-i18n="signOutBtn">Sign Out</button>
         </div>
 
         <div class="profile-grid">
           <section class="panel profile-main-panel">
             <div class="profile-hero">
-              <div class="profile-hero-avatar" id="profile-hero-avatar">अ</div>
+              <div class="profile-hero-avatar" id="profile-hero-avatar">O</div>
               <div class="profile-hero-info">
-                <h2 id="profile-hero-name">अधिकारी</h2>
+                <h2 id="profile-hero-name">Officer</h2>
                 <p id="profile-hero-email"></p>
                 <div class="profile-meta-line">
-                  <span id="profile-verified-text">सत्यापित खाता</span>
+                  <span id="profile-verified-text" data-i18n="profileVerifiedText">Verified Account</span>
                   <span aria-hidden="true">·</span>
-                  <span id="profile-provider-text">Google साइन-इन</span>
+                  <span id="profile-provider-text">Google Account</span>
                 </div>
               </div>
             </div>
 
             <form id="profile-form" class="profile-form">
               <div class="form-two">
-                <label>अधिकारी का पूरा नाम
-                  <input type="text" name="name" id="profile-name-input" required maxlength="120" placeholder="अपना पूरा नाम लिखें" />
+                <label><span data-i18n="labelOfficerName">Officer Full Name</span>
+                  <input type="text" name="name" id="profile-name-input" required maxlength="120" data-i18n-placeholder="labelFullNameInput" placeholder="Enter your full name" />
                 </label>
-                <label>अवतार संक्षिप्त अक्षर (1-2 अक्षर)
-                  <input type="text" name="avatarChar" id="profile-avatar-input" maxlength="2" placeholder="उदा. अ" />
+                <label><span data-i18n="labelAvatarInitials">Avatar Initials (1-2 chars)</span>
+                  <input type="text" name="avatarChar" id="profile-avatar-input" maxlength="2" data-i18n-placeholder="placeholderAvatarInitials" placeholder="e.g. RS" />
                 </label>
               </div>
               <div class="form-two">
-                <label>नियुक्त कार्यालय
+                <label><span data-i18n="labelAssignedOffice">Assigned Office</span>
                   <select name="office" id="profile-office-select" class="full-select">
-                    <option value="तहसील कार्यालय, नमूना जिला">तहसील कार्यालय, नमूना जिला</option>
-                    <option value="तहसील कार्यालय, सदर">तहसील कार्यालय, सदर</option>
-                    <option value="तहसील कार्यालय, रामनगर">तहसील कार्यालय, रामनगर</option>
+                    <option value="Tehsil Office, Sample District" data-i18n="officeSample">Tehsil Office, Sample District</option>
+                    <option value="Tehsil Office, Sadar" data-i18n="officeSadar">Tehsil Office, Sadar</option>
+                    <option value="Tehsil Office, Ramnagar" data-i18n="officeRamnagar">Tehsil Office, Ramnagar</option>
                   </select>
                 </label>
-                <label>कार्यकारी डेस्क
+                <label><span data-i18n="labelActiveDesk">Active Desk</span>
                   <select name="desk" id="profile-desk-select" class="full-select">
-                    <option value="प्रारंभिक लिपिक">प्रारंभिक लिपिक</option>
-                    <option value="पटवारी / लेखपाल">पटवारी / लेखपाल</option>
-                    <option value="राजस्व निरीक्षक">राजस्व निरीक्षक</option>
-                    <option value="नायब तहसीलदार">नायब तहसीलदार</option>
+                    <option value="Intake Clerk" data-i18n="deskIntake">Intake Clerk</option>
+                    <option value="Field Officer / Patwari" data-i18n="deskField">Field Officer / Patwari</option>
+                    <option value="Revenue Inspector" data-i18n="deskInspector">Revenue Inspector</option>
+                    <option value="Naib Tehsildar" data-i18n="deskNaib">Naib Tehsildar</option>
                   </select>
                 </label>
               </div>
-              <label>पंजीकृत ईमेल पता (अपरिवर्तनीय)
+              <label><span data-i18n="labelReadonlyEmail">Registered Email Address (read-only)</span>
                 <input type="email" id="profile-email-readonly" readonly class="readonly-input" />
               </label>
               <div class="profile-form-actions">
-                <button type="submit" class="primary-button" id="profile-save-btn">प्रोफ़ाइल बदलाव सहेजें</button>
+                <button type="submit" class="primary-button" id="profile-save-btn" data-i18n="saveProfileBtn">Save Profile Changes</button>
               </div>
             </form>
           </section>
@@ -499,30 +570,30 @@
             <section class="panel">
               <div class="panel-heading">
                 <div>
-                  <h2>खाता एवं सुरक्षा</h2>
-                  <p>प्रमाणीकरण और सत्र स्थिति</p>
+                  <h2 data-i18n="accountSecurityTitle">Account &amp; Security</h2>
+                  <p data-i18n="accountSecuritySub">Authentication and session status</p>
                 </div>
               </div>
-              <div class="metric-row"><span>उपयोगकर्ता ID</span><strong id="profile-uid" class="mono"></strong></div>
-              <div class="metric-row"><span>लॉगिन माध्यम</span><strong id="profile-provider-badge">Google</strong></div>
-              <div class="metric-row"><span>ईमेल सत्यापन</span><strong id="profile-verify-badge">✓ सत्यापित</strong></div>
+              <div class="metric-row"><span data-i18n="labelUserId">User ID</span><strong id="profile-uid" class="mono"></strong></div>
+              <div class="metric-row"><span data-i18n="labelSignInMethod">Sign-In Method</span><strong id="profile-provider-badge">Google</strong></div>
+              <div class="metric-row"><span data-i18n="labelEmailVerification">Email Verification</span><strong id="profile-verify-badge" data-i18n="verifiedBadge">✓ Verified</strong></div>
               <div class="profile-security-actions">
-                <button type="button" class="secondary-button hidden" id="profile-reset-pass-btn">पासवर्ड रीसेट लिंक भेजें</button>
+                <button type="button" class="secondary-button hidden" id="profile-reset-pass-btn" data-i18n="sendResetPassBtn">Send Password Reset Link</button>
               </div>
             </section>
 
             <section class="panel">
               <div class="panel-heading">
                 <div>
-                  <h2>कार्यभार सारांश</h2>
-                  <p>आपके खाते से जुड़े कुल आवेदन</p>
+                  <h2 data-i18n="workloadTitle">Workload Summary</h2>
+                  <p data-i18n="workloadSub">Total applications linked to your account</p>
                 </div>
-                <button type="button" class="text-button" id="profile-view-apps-btn">आवेदन देखें →</button>
+                <button type="button" class="text-button" id="profile-view-apps-btn" data-i18n="viewAppsLink">View applications →</button>
               </div>
-              <div class="metric-row"><span>कुल दर्ज आवेदन</span><strong id="prof-stat-total" class="tabular">0</strong></div>
-              <div class="metric-row"><span>लंबित आवेदन</span><strong id="prof-stat-pending" class="tabular">0</strong></div>
-              <div class="metric-row"><span>तत्काल / समय-सीमा निकट</span><strong id="prof-stat-urgent" class="tabular">0</strong></div>
-              <div class="metric-row"><span>स्वीकृत / अस्वीकृत</span><strong id="prof-stat-done" class="tabular">0 / 0</strong></div>
+              <div class="metric-row"><span data-i18n="statTotalApps">Total Applications</span><strong id="prof-stat-total" class="tabular">0</strong></div>
+              <div class="metric-row"><span data-i18n="statPendingApps">Pending Applications</span><strong id="prof-stat-pending" class="tabular">0</strong></div>
+              <div class="metric-row"><span data-i18n="statUrgentSla">Urgent / Near SLA</span><strong id="prof-stat-urgent" class="tabular">0</strong></div>
+              <div class="metric-row"><span data-i18n="statApprovedRejected">Approved / Rejected</span><strong id="prof-stat-done" class="tabular">0 / 0</strong></div>
             </section>
           </div>
         </div>
@@ -531,80 +602,85 @@
       <section id="settings-view" class="view hidden">
         <div class="page-heading compact">
           <div>
-            <div class="eyebrow">पोर्टल प्राथमिकताएँ</div>
-            <h1>सेटिंग्स</h1>
-            <p>कार्यप्रवाह, समय-सीमा चेतावनी, तालिका प्रदर्शन और सूचना प्राथमिकताएँ अनुकूलित करें।</p>
+            <div class="eyebrow" data-i18n="settingsEyebrow">Portal Preferences</div>
+            <h1 data-i18n="settingsTitle">Settings</h1>
+            <p data-i18n="settingsSubtitle">Customize language, workflow thresholds, table density, sorting, and notification preferences.</p>
           </div>
-          <button type="button" class="secondary-button" id="reset-settings-btn">डिफ़ॉल्ट पर रीसेट करें</button>
+          <button type="button" class="secondary-button" id="reset-settings-btn" data-i18n="resetSettingsBtn">Reset to Defaults</button>
         </div>
 
         <div class="settings-grid">
           <section class="panel">
             <div class="panel-heading">
               <div>
-                <h2>कार्यप्रवाह एवं समय-सीमा</h2>
-                <p>प्राथमिकता और प्रारंभिक जाँच नियम</p>
+                <h2 data-i18n="settingsWorkflowTitle">Workflow &amp; SLA Thresholds</h2>
+                <p data-i18n="settingsWorkflowSub">Language, priority alerts, and preliminary review rules</p>
               </div>
             </div>
             <form id="settings-form" class="settings-form">
               <div class="form-two">
-                <label>लॉगिन के बाद प्रारंभिक स्क्रीन
-                  <select name="defaultView" id="set-default-view" class="full-select">
-                    <option value="dashboard">डैशबोर्ड</option>
-                    <option value="applications">सभी आवेदन</option>
-                    <option value="reports">रिपोर्ट</option>
+                <label><span data-i18n="labelLanguage">Interface Language</span>
+                  <select name="language" id="set-language" class="full-select">
+                    <option value="en" data-i18n="langEnglish">English</option>
+                    <option value="hi" data-i18n="langHindi">हिन्दी (Hindi)</option>
                   </select>
                 </label>
-                <label>समय-सीमा चेतावनी सीमा (दिन)
-                  <select name="slaWarnDays" id="set-sla-days" class="full-select">
-                    <option value="10">10 दिन या अधिक</option>
-                    <option value="12">12 दिन या अधिक</option>
-                    <option value="13">13 दिन या अधिक (डिफ़ॉल्ट)</option>
-                    <option value="14">14 दिन या अधिक</option>
+                <label><span data-i18n="labelDefaultView">Default Landing Screen</span>
+                  <select name="defaultView" id="set-default-view" class="full-select">
+                    <option value="dashboard" data-i18n="navDashboard">Dashboard</option>
+                    <option value="applications" data-i18n="crumbApplications">All Applications</option>
+                    <option value="reports" data-i18n="navReports">Reports</option>
                   </select>
                 </label>
               </div>
               <div class="form-two">
-                <label>AI आय समीक्षा सीमा (₹)
+                <label><span data-i18n="labelSlaDays">SLA Warning Threshold (Days)</span>
+                  <select name="slaWarnDays" id="set-sla-days" class="full-select">
+                    <option value="10" data-i18n="sla10">10 days or more</option>
+                    <option value="12" data-i18n="sla12">12 days or more</option>
+                    <option value="13" data-i18n="sla13">13 days or more (Default)</option>
+                    <option value="14" data-i18n="sla14">14 days or more</option>
+                  </select>
+                </label>
+                <label><span data-i18n="labelIncomeThreshold">AI Income Review Threshold (₹)</span>
                   <input type="number" name="incomeThreshold" id="set-income-threshold" min="50000" max="10000000" step="10000" />
                 </label>
-                <label>आवेदन सूची का डिफ़ॉल्ट क्रम
-                  <select name="defaultSort" id="set-default-sort" class="full-select">
-                    <option value="age-desc">अवधि: अधिक से कम</option>
-                    <option value="age-asc">अवधि: कम से अधिक</option>
-                    <option value="income-desc">आय: अधिक से कम</option>
-                  </select>
-                </label>
               </div>
               <div class="form-two">
-                <label>तालिका पंक्ति घनत्व
-                  <select name="density" id="set-density" class="full-select">
-                    <option value="comfortable">सामान्य (आरामदायक)</option>
-                    <option value="compact">सघन (एक साथ अधिक पंक्तियाँ)</option>
+                <label><span data-i18n="labelDefaultSort">Default Application Sort Order</span>
+                  <select name="defaultSort" id="set-default-sort" class="full-select">
+                    <option value="age-desc" data-i18n="sortAgeDesc">Pending: High to Low</option>
+                    <option value="age-asc" data-i18n="sortAgeAsc">Pending: Low to High</option>
+                    <option value="income-desc" data-i18n="sortIncomeDesc">Income: High to Low</option>
                   </select>
                 </label>
-                <div class="settings-spacer"></div>
+                <label><span data-i18n="labelDensity">Table Row Density</span>
+                  <select name="density" id="set-density" class="full-select">
+                    <option value="comfortable" data-i18n="densityComfortable">Comfortable (Standard)</option>
+                    <option value="compact" data-i18n="densityCompact">Compact (More rows visible)</option>
+                  </select>
+                </label>
               </div>
 
               <div class="toggle-list">
                 <label class="toggle-row">
                   <div>
-                    <strong>मामला खोलने पर AI जाँच स्वतः चलाएँ</strong>
-                    <span>आवेदन विवरण ड्रॉअर खोलते ही प्रारंभिक नियम-आधारित सुझाव दिखाएँ।</span>
+                    <strong data-i18n="toggleAutoAiTitle">Auto-run AI check when opening a case</strong>
+                    <span data-i18n="toggleAutoAiSub">Display rule-based preliminary review suggestions as soon as the case drawer opens.</span>
                   </div>
                   <input type="checkbox" name="autoRunAi" id="set-auto-ai" class="toggle-input" />
                 </label>
                 <label class="toggle-row">
                   <div>
-                    <strong>शीर्ष बार में अधिसूचना बैज संख्या दिखाएँ</strong>
-                    <span>त्वरित ध्यान देने योग्य मामलों की संख्या घंटी आइकन पर प्रदर्शित करें।</span>
+                    <strong data-i18n="toggleNotifTitle">Show notification badge count in top bar</strong>
+                    <span data-i18n="toggleNotifSub">Display the count of cases needing immediate attention on the bell icon.</span>
                   </div>
                   <input type="checkbox" name="showNotifBadge" id="set-notif-badge" class="toggle-input" />
                 </label>
               </div>
 
               <div class="profile-form-actions">
-                <button type="submit" class="primary-button">सेटिंग्स सहेजें</button>
+                <button type="submit" class="primary-button" data-i18n="saveSettingsBtn">Save Settings</button>
               </div>
             </form>
           </section>
@@ -613,30 +689,30 @@
             <section class="panel">
               <div class="panel-heading">
                 <div>
-                  <h2>डेटा प्रबंधन</h2>
-                  <p>नमूना रिकॉर्ड और निर्यात विकल्प</p>
+                  <h2 data-i18n="dataMgmtTitle">Data Management</h2>
+                  <p data-i18n="dataMgmtSub">Sample records and export options</p>
                 </div>
               </div>
               <div class="settings-actions-stack">
-                <button type="button" class="secondary-button" id="settings-seed-btn">8 नमूना आवेदन लोड करें</button>
-                <button type="button" class="secondary-button" id="settings-export-btn">सभी आवेदन CSV डाउनलोड करें</button>
-                <button type="button" class="secondary-button" id="settings-open-profile-btn">अधिकारी प्रोफ़ाइल संपादित करें</button>
+                <button type="button" class="secondary-button" id="settings-seed-btn" data-i18n="settingsSeedBtn">Load 8 Sample Applications</button>
+                <button type="button" class="secondary-button" id="settings-export-btn" data-i18n="settingsExportBtn">Export All Applications CSV</button>
+                <button type="button" class="secondary-button" id="settings-open-profile-btn" data-i18n="settingsOpenProfileBtn">Edit Officer Profile</button>
               </div>
             </section>
 
             <section class="panel">
               <div class="panel-heading">
                 <div>
-                  <h2>कीबोर्ड शॉर्टकट</h2>
-                  <p>तेज़ नेविगेशन के लिए कुंजियाँ</p>
+                  <h2 data-i18n="shortcutsTitle">Keyboard Shortcuts</h2>
+                  <p data-i18n="shortcutsSub">Quick navigation keys</p>
                 </div>
               </div>
-              <div class="metric-row"><span>डैशबोर्ड खोलें</span><kbd class="kbd-chip">1</kbd></div>
-              <div class="metric-row"><span>सभी आवेदन खोलें</span><kbd class="kbd-chip">2</kbd></div>
-              <div class="metric-row"><span>रिपोर्ट देखें</span><kbd class="kbd-chip">3</kbd></div>
-              <div class="metric-row"><span>प्रोफ़ाइल खोलें</span><kbd class="kbd-chip">4</kbd></div>
-              <div class="metric-row"><span>सेटिंग्स खोलें</span><kbd class="kbd-chip">5</kbd></div>
-              <div class="metric-row"><span>ड्रॉअर / पॉपअप बंद करें</span><kbd class="kbd-chip">Esc</kbd></div>
+              <div class="metric-row"><span data-i18n="shortcutDashboard">Open Dashboard</span><kbd class="kbd-chip">1</kbd></div>
+              <div class="metric-row"><span data-i18n="shortcutApps">Open All Applications</span><kbd class="kbd-chip">2</kbd></div>
+              <div class="metric-row"><span data-i18n="shortcutReports">Open Reports</span><kbd class="kbd-chip">3</kbd></div>
+              <div class="metric-row"><span data-i18n="shortcutProfile">Open Profile</span><kbd class="kbd-chip">4</kbd></div>
+              <div class="metric-row"><span data-i18n="shortcutSettings">Open Settings</span><kbd class="kbd-chip">5</kbd></div>
+              <div class="metric-row"><span data-i18n="shortcutClose">Close Drawer / Modal</span><kbd class="kbd-chip">Esc</kbd></div>
             </section>
           </div>
         </div>
@@ -645,14 +721,14 @@
   </div>
 
   <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
-  <aside class="drawer hidden" id="case-drawer" aria-label="आवेदन विवरण">
+  <aside class="drawer hidden" id="case-drawer" data-i18n-aria-label="drawerAria" aria-label="Application Details">
     <div class="drawer-head">
       <div>
-        <div class="eyebrow">आवेदन विवरण</div>
-        <h2 id="drawer-name">आवेदक का नाम</h2>
+        <div class="eyebrow" data-i18n="drawerEyebrow">Application Details</div>
+        <h2 id="drawer-name" data-i18n="drawerPlaceholderName">Applicant Name</h2>
         <span id="drawer-id" class="mono"></span>
       </div>
-      <button type="button" class="close-button" id="close-drawer" aria-label="बंद करें">×</button>
+      <button type="button" class="close-button" id="close-drawer" data-i18n-aria-label="closeAria" aria-label="Close">×</button>
     </div>
     <div id="drawer-content"></div>
   </aside>
@@ -661,56 +737,56 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <div class="modal-head">
         <div>
-          <div class="eyebrow">नया पंजीकरण</div>
-          <h2 id="modal-title">नया आवेदन दर्ज करें</h2>
+          <div class="eyebrow" data-i18n="modalEyebrow">New Registration</div>
+          <h2 id="modal-title" data-i18n="modalTitle">Register New Application</h2>
         </div>
-        <button type="button" class="close-button" id="close-modal" aria-label="बंद करें">×</button>
+        <button type="button" class="close-button" id="close-modal" data-i18n-aria-label="closeAria" aria-label="Close">×</button>
       </div>
       <form id="new-app-form">
-        <label>आवेदक का पूर्ण नाम
-          <input required name="name" maxlength="120" placeholder="उदा. पूजा पाटील" />
+        <label><span data-i18n="modalApplicantName">Applicant Full Name</span>
+          <input required name="name" maxlength="120" data-i18n-placeholder="modalNamePlaceholder" placeholder="e.g. Pooja Patil" />
         </label>
         <div class="form-two">
-          <label>गाँव / क्षेत्र
-            <input required name="village" maxlength="120" placeholder="उदा. आदर्श नगर" />
+          <label><span data-i18n="modalVillage">Village / Ward</span>
+            <input required name="village" maxlength="120" data-i18n-placeholder="modalVillagePlaceholder" placeholder="e.g. Adarsh Nagar" />
           </label>
-          <label>वार्षिक आय (₹)
-            <input required name="income" type="number" min="0" max="100000000" placeholder="उदा. 180000" />
+          <label><span data-i18n="modalIncome">Annual Income (₹)</span>
+            <input required name="income" type="number" min="0" max="100000000" data-i18n-placeholder="modalIncomePlaceholder" placeholder="e.g. 180000" />
           </label>
         </div>
         <div class="form-two">
-          <label>आवेदन संख्या
-            <input required name="id" id="new-app-id-input" maxlength="40" pattern="[A-Za-z0-9\-_]+" placeholder="उदा. INC-2026-009" />
+          <label><span data-i18n="modalAppId">Application ID</span>
+            <input required name="id" id="new-app-id-input" maxlength="40" pattern="[A-Za-z0-9\-_]+" data-i18n-placeholder="modalIdPlaceholder" placeholder="e.g. INC-2026-009" />
           </label>
-          <label>प्राथमिकता
+          <label><span data-i18n="modalPriority">Priority</span>
             <select name="priority" class="full-select">
-              <option value="normal">सामान्य</option>
-              <option value="urgent">तत्काल</option>
+              <option value="normal" data-i18n="priorityNormal">Normal</option>
+              <option value="urgent" data-i18n="priorityUrgent">Urgent</option>
             </select>
           </label>
         </div>
         <div class="doc-check-group">
-          <span class="group-label">प्राप्त दस्तावेज़ चिह्नित करें</span>
+          <span class="group-label" data-i18n="modalDocsGroup">Documents Received</span>
           <div class="check-grid">
-            <label class="check-item"><input type="checkbox" name="doc_id" checked /> पहचान पत्र</label>
-            <label class="check-item"><input type="checkbox" name="doc_addr" checked /> पते का प्रमाण</label>
-            <label class="check-item"><input type="checkbox" name="doc_income" /> आय का प्रमाण</label>
-            <label class="check-item"><input type="checkbox" name="doc_decl" /> स्व-घोषणा पत्र</label>
+            <label class="check-item"><input type="checkbox" name="doc_id" checked /> <span data-i18n="docIdCard">Identity Card</span></label>
+            <label class="check-item"><input type="checkbox" name="doc_addr" checked /> <span data-i18n="docAddressProof">Address Proof</span></label>
+            <label class="check-item"><input type="checkbox" name="doc_income" /> <span data-i18n="docIncomeProof">Income Proof</span></label>
+            <label class="check-item"><input type="checkbox" name="doc_decl" /> <span data-i18n="docSelfDecl">Self-Declaration</span></label>
           </div>
         </div>
-        <label>प्रारंभिक टिप्पणी (वैकल्पिक)
-          <input name="report" maxlength="1000" placeholder="उदा. प्रारंभिक जाँच के लिए दर्ज" />
+        <label><span data-i18n="modalRemarks">Initial Remarks (Optional)</span>
+          <input name="report" maxlength="1000" data-i18n-placeholder="modalRemarksPlaceholder" placeholder="e.g. Entered for preliminary document verification" />
         </label>
         <div class="modal-actions">
-          <button type="button" class="secondary-button" id="cancel-modal">रद्द करें</button>
-          <button type="submit" class="primary-button" id="save-app-btn">आवेदन सहेजें</button>
+          <button type="button" class="secondary-button" id="cancel-modal" data-i18n="cancelBtn">Cancel</button>
+          <button type="submit" class="primary-button" id="save-app-btn" data-i18n="modalSaveBtn">Save Application</button>
         </div>
       </form>
-      <p class="demo-warning">यह प्रविष्टि आपके सुरक्षित क्लाउड डेटाबेस में सहेजी जाएगी।</p>
+      <p class="demo-warning" data-i18n="modalWarning">This entry will be securely saved in your cloud database.</p>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="./src/app.mjs"></script>
+  <script type="module" src="/src/app.mjs"></script>
 </body>
 </html>

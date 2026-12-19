@@ -25,18 +25,18 @@
         "office": {
           "type": "string",
           "enum": [
-            "तहसील कार्यालय, नमूना जिला",
-            "तहसील कार्यालय, सदर",
-            "तहसील कार्यालय, रामनगर"
+            "Tehsil Office, Sample District",
+            "Tehsil Office, Sadar",
+            "Tehsil Office, Ramnagar"
           ]
         },
         "desk": {
           "type": "string",
           "enum": [
-            "प्रारंभिक लिपिक",
-            "पटवारी / लेखपाल",
-            "राजस्व निरीक्षक",
-            "नायब तहसीलदार"
+            "Intake Clerk",
+            "Field Officer / Patwari",
+            "Revenue Inspector",
+            "Naib Tehsildar"
           ]
         },
         "avatarChar": {

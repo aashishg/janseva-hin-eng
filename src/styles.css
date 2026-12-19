@@ -18,7 +18,7 @@ body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font-family:"Noto Sans Devanagari","DM Sans",sans-serif;
+  font-family:"DM Sans","Noto Sans Devanagari",sans-serif;
   font-size:13px;
 }
 button,input,select,textarea{font:inherit}
@@ -208,6 +208,18 @@ nav{display:grid;gap:5px}
 .verify-card h2{margin:4px 0 0;font-size:20px}
 .verify-card p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 .verify-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:6px;width:100%}
+.forgot-card{width:min(460px,100%)}
+.full-width-form{width:100%}
+.auth-brand-row{display:flex;align-items:center;gap:10px}
+.auth-brand-row strong{display:block;font-size:16px;color:var(--ink)}
+.auth-brand-row span{display:block;font-size:10px;color:var(--muted)}
+.forgot-tips{
+  width:100%;background:#f7faf8;border:1px solid var(--line);border-radius:9px;
+  padding:11px 13px;font-size:10px;color:#4f5f59;line-height:1.6;
+}
+.forgot-tips strong{color:var(--ink)}
+.forgot-tips ul{margin:5px 0 0;padding-left:16px;display:grid;gap:4px}
+.forgot-footer{width:100%;display:flex;justify-content:flex-start;padding-top:4px;border-top:1px solid var(--line)}
 
 @media(max-width:780px){
   .auth-shell{grid-template-columns:1fr}
