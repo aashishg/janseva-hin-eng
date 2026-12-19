@@ -432,6 +432,13 @@ export const TRANSLATIONS = {
     toastDuplicateCaseId: "This Application ID already exists.",
     toastAppSaved: "New application saved securely.",
     toastLangChanged: "Language changed to English.",
+    roleBannerActive: "Active Desk: {currentDesk} · You are authorized to process {stage}.",
+    roleBannerLocked: "This application is currently with {requiredDesk} ({stage}). Your active desk ({currentDesk}) has read-only access here (you can still run AI Check and add a note).",
+    roleTagDocsLocked: "Editable by Intake Clerk or Patwari",
+    roleTagRemarksLocked: "Editable by Patwari (Stage 2)",
+    roleTagApproveLocked: "Approval/Rejection reserved for Naib Tehsildar at Stage 4",
+    roleActionHint: "Switch to {requiredDesk} in the Officer Menu to advance, return, or decide this case.",
+    toastRoleDenied: "This action is restricted to {desk}.",
 
     // Event labels (stored in English, display-translated)
     eventReceived: "Application Received",
@@ -884,6 +891,13 @@ export const TRANSLATIONS = {
     toastDuplicateCaseId: "यह आवेदन संख्या पहले से मौजूद है।",
     toastAppSaved: "नया आवेदन सुरक्षित रूप से सहेजा गया।",
     toastLangChanged: "भाषा हिन्दी में बदली गई।",
+    roleBannerActive: "सक्रिय डेस्क: {currentDesk} · आप {stage} पर कार्रवाई करने के लिए अधिकृत हैं।",
+    roleBannerLocked: "यह आवेदन वर्तमान में {requiredDesk} ({stage}) के पास है। आपकी सक्रिय डेस्क ({currentDesk}) को यहाँ केवल पढ़ने और टिप्पणी जोड़ने की अनुमति है (AI जाँच अभी भी उपलब्ध है)।",
+    roleTagDocsLocked: "केवल लिपिक या पटवारी द्वारा संपादनीय",
+    roleTagRemarksLocked: "केवल पटवारी द्वारा संपादनीय (चरण 2)",
+    roleTagApproveLocked: "अंतिम स्वीकृति/अस्वीकृति चरण 4 पर नायब तहसीलदार के लिए सुरक्षित है",
+    roleActionHint: "इस आवेदन को आगे बढ़ाने, वापस भेजने या निर्णय लेने के लिए अधिकारी मेनू से {requiredDesk} चुनें।",
+    toastRoleDenied: "यह कार्रवाई केवल {desk} के लिए अनुमत है।",
 
     // Event labels (stored in English, display-translated)
     eventReceived: "आवेदन प्राप्त",

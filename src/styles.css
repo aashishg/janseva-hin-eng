@@ -564,6 +564,21 @@ select{border:1px solid var(--line);border-radius:7px;background:#fff;color:#4f5
 .approve{background:#e9f5ed;color:#28714d;border-color:#d2e9d9!important}
 .reject{background:#fff0ee;color:#b34c45;border-color:#f3d5d1!important}
 .note-btn{background:#f3f6f4;color:#4f5f59;border-color:#e0e7e3!important}
+.action-buttons button:disabled{opacity:.48;cursor:not-allowed}
+.role-notice{
+  margin-top:11px;padding:9px 11px;border-radius:8px;
+  background:var(--amber-bg);border:1px solid #f0dfbe;color:#7d500f;
+  font-size:9px;line-height:1.55;
+}
+.role-notice.active{
+  background:var(--mint);border-color:#c8e3d4;color:#1b5a45;
+}
+.lock-hint{
+  font-size:8.5px;color:#82908a;font-weight:500;
+}
+.role-action-hint{
+  margin:9px 0 0;font-size:9px;color:#7a8882;line-height:1.5;
+}
 
 .decision-box{
   margin-top:12px;padding:12px;border-radius:9px;background:#f8faf9;

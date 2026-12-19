@@ -560,6 +560,7 @@ function normalizeProfileFields(profile) {
 
 function applyProfileToUI(rawProfile) {
   const profile = normalizeProfileFields(rawProfile);
+  const prevDesk = currentProfile?.desk;
   currentProfile = profile;
   const { office, desk, name, avatarChar } = profile;
   const officeLabel = officeDisplayName(office);
@@ -603,6 +604,13 @@ function applyProfileToUI(rawProfile) {
   $("#profile-email-readonly").value = email;
   $("#profile-uid").textContent = currentUser?.uid ? `${currentUser.uid.slice(0, 12)}...` : "";
   $("#profile-reset-pass-btn").classList.toggle("hidden", !prov.isPassword);
+
+  if (prevDesk && prevDesk !== desk && selectedId) {
+    editingReport = false;
+    pendingDecision = null;
+    const activeCase = apps.find((item) => item.docId === selectedId);
+    if (activeCase) renderDrawerContent(activeCase);
+  }
 }
 
 async function ensureUserProfile(user) {
@@ -1060,14 +1068,53 @@ async function openCase(docId, resetSubStates = true, reloadHistory = true) {
   }
 }
 
-function renderDrawerContent(a) {
+function getDeskPermissions(a) {
   const done = a.status !== "pending";
+  const desk = currentProfile?.desk || VALID_DESKS[3];
+  const requiredDesk = VALID_DESKS[a.stage] || VALID_DESKS[0];
+  const isStageOwner = !done && desk === requiredDesk;
+  return {
+    done,
+    desk,
+    requiredDesk,
+    isStageOwner,
+    canToggleDocs:
+      !done &&
+      ((a.stage === 0 && desk === "Intake Clerk") ||
+        (a.stage === 1 && desk === "Field Officer / Patwari")),
+    canEditRemarks: !done && a.stage === 1 && desk === "Field Officer / Patwari",
+    canAdvance: isStageOwner && a.stage < 3,
+    canReturn: isStageOwner && a.stage > 0,
+    canApproveReject: isStageOwner && a.stage === 3,
+    canAddNote: !done
+  };
+}
+
+function renderDrawerContent(a) {
+  const perms = getDeskPermissions(a);
+  const done = perms.done;
+  const stageLabel = stageDisplayName(a.stage ?? 0);
+  const requiredDeskLabel = deskDisplayName(perms.requiredDesk);
+  const currentDeskLabel = deskDisplayName(perms.desk);
+
   const steps = STAGES.map(
     (_, i) => `<div class="step ${a.stage > i || done ? "done" : a.stage === i ? "active" : ""}"></div>`
   ).join("");
   const labels = STAGES.map(
     (_, i) => `<span class="${a.stage === i && !done ? "current" : ""}">${esc(stageDisplayName(i))}</span>`
   ).join("");
+
+  const roleBannerHtml = !done
+    ? `<div class="role-notice ${perms.isStageOwner ? "active" : ""}">${esc(
+        perms.isStageOwner
+          ? t("roleBannerActive", { currentDesk: currentDeskLabel, stage: stageLabel })
+          : t("roleBannerLocked", {
+              requiredDesk: requiredDeskLabel,
+              stage: stageLabel,
+              currentDesk: currentDeskLabel
+            })
+      )}</div>`
+    : "";
 
   const docsHtml = DOC_FIELDS.map(([key, canonicalLabel]) => {
     const ok = !!a.docs?.[key];
@@ -1077,7 +1124,7 @@ function renderDrawerContent(a) {
       <div class="doc-status-wrap">
         <strong class="${ok ? "doc-ok" : "doc-missing"}">${esc(ok ? t("docAvailable") : t("docMissing"))}</strong>
         ${
-          !done
+          perms.canToggleDocs
             ? `<button type="button" class="doc-toggle-btn" data-doc-key="${esc(key)}" data-doc-label="${esc(canonicalLabel)}">${esc(
                 ok ? t("docMarkMissing") : t("docVerify")
               )}</button>`
@@ -1087,15 +1134,16 @@ function renderDrawerContent(a) {
     </div>`;
   }).join("");
 
-  const reportBlock = editingReport
-    ? `<div class="report-edit-box">
-        <textarea id="report-textarea" maxlength="1000" placeholder="${esc(t("reportPlaceholder"))}">${esc(a.report || "")}</textarea>
-        <div class="report-edit-actions">
-          <button type="button" class="secondary-button" id="cancel-report-btn">${esc(t("cancelBtn"))}</button>
-          <button type="button" class="primary-button" id="save-report-btn">${esc(t("saveRemarksBtn"))}</button>
-        </div>
-      </div>`
-    : `<div class="ai-card"><p>${esc(a.report || t("noRemarksText"))}</p></div>`;
+  const reportBlock =
+    editingReport && perms.canEditRemarks
+      ? `<div class="report-edit-box">
+          <textarea id="report-textarea" maxlength="1000" placeholder="${esc(t("reportPlaceholder"))}">${esc(a.report || "")}</textarea>
+          <div class="report-edit-actions">
+            <button type="button" class="secondary-button" id="cancel-report-btn">${esc(t("cancelBtn"))}</button>
+            <button type="button" class="primary-button" id="save-report-btn">${esc(t("saveRemarksBtn"))}</button>
+          </div>
+        </div>`
+      : `<div class="ai-card"><p>${esc(a.report || t("noRemarksText"))}</p></div>`;
 
   let decisionAreaHtml = "";
   if (done) {
@@ -1135,7 +1183,12 @@ function renderDrawerContent(a) {
       }
     };
 
-    const activeCfg = pendingDecision ? decisionConfig[pendingDecision] : null;
+    const allowedDecision =
+      pendingDecision === "note" ||
+      (pendingDecision === "return" && perms.canReturn) ||
+      ((pendingDecision === "approve" || pendingDecision === "reject") && perms.canApproveReject);
+
+    const activeCfg = pendingDecision && allowedDecision ? decisionConfig[pendingDecision] : null;
     const decisionBoxHtml = activeCfg
       ? `<div class="decision-box" id="decision-box">
           <div class="decision-box-title">${esc(activeCfg.title)}</div>
@@ -1157,20 +1210,29 @@ function renderDrawerContent(a) {
       <div class="action-buttons">
         ${
           a.stage < 3
-            ? `<button type="button" class="advance" id="advance-case">${esc(
+            ? `<button type="button" class="advance" id="advance-case" ${perms.canAdvance ? "" : "disabled"}>${esc(
                 a.stage === 2 ? t("sendFinalBtn") : t("advanceBtn")
               )} →</button>`
             : ""
         }
-        <button type="button" class="return" id="return-case">${esc(t("returnBtn"))}</button>
+        ${
+          a.stage > 0
+            ? `<button type="button" class="return" id="return-case" ${perms.canReturn ? "" : "disabled"}>${esc(t("returnBtn"))}</button>`
+            : ""
+        }
         <button type="button" class="note-btn" id="add-note-case">${esc(t("addNoteBtn"))}</button>
         ${
           a.stage === 3
-            ? `<button type="button" class="approve" id="approve-case">${esc(t("approveBtn"))}</button>
-               <button type="button" class="reject" id="reject-case">${esc(t("rejectBtn"))}</button>`
+            ? `<button type="button" class="approve" id="approve-case" ${perms.canApproveReject ? "" : "disabled"}>${esc(t("approveBtn"))}</button>
+               <button type="button" class="reject" id="reject-case" ${perms.canApproveReject ? "" : "disabled"}>${esc(t("rejectBtn"))}</button>`
             : ""
         }
       </div>
+      ${
+        !perms.isStageOwner
+          ? `<p class="role-action-hint">${esc(t("roleActionHint", { requiredDesk: requiredDeskLabel }))}</p>`
+          : ""
+      }
       ${decisionBoxHtml}
     </div>`;
   }
@@ -1189,17 +1251,27 @@ function renderDrawerContent(a) {
       <h3>${esc(t("workflowProgress"))}</h3>
       <div class="stepper">${steps}</div>
       <div class="step-labels">${labels}</div>
+      ${roleBannerHtml}
     </div>
 
     <div class="case-section">
-      <h3>${esc(t("documentChecklist"))}</h3>
+      <div class="case-section-head">
+        <h3>${esc(t("documentChecklist"))}</h3>
+        ${!done && !perms.canToggleDocs ? `<span class="lock-hint">${esc(t("roleTagDocsLocked"))}</span>` : ""}
+      </div>
       ${docsHtml}
     </div>
 
     <div class="case-section">
       <div class="case-section-head">
         <h3>${esc(t("fieldRemarksTitle"))}</h3>
-        ${!done && !editingReport ? `<button type="button" class="inline-edit-btn" id="edit-report-btn">${esc(t("editBtn"))}</button>` : ""}
+        ${
+          perms.canEditRemarks && !editingReport
+            ? `<button type="button" class="inline-edit-btn" id="edit-report-btn">${esc(t("editBtn"))}</button>`
+            : !done && !perms.canEditRemarks
+              ? `<span class="lock-hint">${esc(t("roleTagRemarksLocked"))}</span>`
+              : ""
+        }
       </div>
       ${reportBlock}
     </div>
@@ -1239,6 +1311,10 @@ function renderDrawerContent(a) {
 
   document.querySelectorAll(".doc-toggle-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
+      if (!getDeskPermissions(a).canToggleDocs) {
+        toast(t("toastRoleDenied", { desk: deskDisplayName(perms.requiredDesk) }));
+        return;
+      }
       const key = btn.dataset.docKey;
       const canonicalLabel = btn.dataset.docLabel;
       const displayLabel = docDisplayName(key);
@@ -1256,6 +1332,10 @@ function renderDrawerContent(a) {
   });
 
   $("#edit-report-btn")?.addEventListener("click", () => {
+    if (!getDeskPermissions(a).canEditRemarks) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName("Field Officer / Patwari") }));
+      return;
+    }
     editingReport = true;
     renderDrawerContent(a);
     $("#report-textarea")?.focus();
@@ -1267,6 +1347,10 @@ function renderDrawerContent(a) {
   });
 
   $("#save-report-btn")?.addEventListener("click", async () => {
+    if (!getDeskPermissions(a).canEditRemarks) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName("Field Officer / Patwari") }));
+      return;
+    }
     const val = $("#report-textarea").value.trim().slice(0, 1000);
     if (!val) {
       toast(t("toastRemarksRequired"));
@@ -1279,6 +1363,11 @@ function renderDrawerContent(a) {
   });
 
   $("#advance-case")?.addEventListener("click", async () => {
+    const livePerms = getDeskPermissions(a);
+    if (!livePerms.canAdvance) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName(livePerms.requiredDesk) }));
+      return;
+    }
     const nextStage = a.stage + 1;
     const nextPriority = a.age >= 13 ? "urgent" : a.priority;
     await mutateApplication(
@@ -1292,6 +1381,11 @@ function renderDrawerContent(a) {
   });
 
   $("#return-case")?.addEventListener("click", () => {
+    const livePerms = getDeskPermissions(a);
+    if (!livePerms.canReturn) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName(livePerms.requiredDesk) }));
+      return;
+    }
     pendingDecision = "return";
     renderDrawerContent(a);
     $("#decision-reason-input")?.focus();
@@ -1304,12 +1398,20 @@ function renderDrawerContent(a) {
   });
 
   $("#approve-case")?.addEventListener("click", () => {
+    if (!getDeskPermissions(a).canApproveReject) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName("Naib Tehsildar") }));
+      return;
+    }
     pendingDecision = "approve";
     renderDrawerContent(a);
     $("#decision-reason-input")?.focus();
   });
 
   $("#reject-case")?.addEventListener("click", () => {
+    if (!getDeskPermissions(a).canApproveReject) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName("Naib Tehsildar") }));
+      return;
+    }
     pendingDecision = "reject";
     renderDrawerContent(a);
     $("#decision-reason-input")?.focus();
@@ -1341,10 +1443,20 @@ function renderDrawerContent(a) {
     }
 
     const type = pendingDecision;
+    const livePerms = getDeskPermissions(a);
+    if (type === "return" && !livePerms.canReturn) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName(livePerms.requiredDesk) }));
+      return;
+    }
+    if ((type === "approve" || type === "reject") && !livePerms.canApproveReject) {
+      toast(t("toastRoleDenied", { desk: deskDisplayName("Naib Tehsildar") }));
+      return;
+    }
+
     pendingDecision = null;
 
     if (type === "return") {
-      const nextStage = a.stage > 0 ? a.stage - 1 : 0;
+      const nextStage = a.stage - 1;
       await mutateApplication(a, { stage: nextStage }, "Returned for Correction", reason);
       toast(t("toastReturned"));
     } else if (type === "approve") {
